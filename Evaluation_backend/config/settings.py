@@ -20,7 +20,7 @@ SECRET_KEY = os.getenv('DJANGO_SECRET_KEY', 'django-insecure-svyubbug_m#y(7io0gs
 DEBUG = os.getenv('DJANGO_DEBUG', 'True').lower() in ('true', '1', 'yes')
 ALLOWED_HOSTS = [h.strip() for h in os.getenv('DJANGO_ALLOWED_HOSTS', '*').split(',') if h.strip()]
 
-# Custom User Model (mapped to SORNTOLA.USERS, managed=False)
+# Custom User Model (mapped to TINKER.USERS, managed=False)
 AUTH_USER_MODEL = 'accounts.User'
 
 # Application definition
@@ -83,7 +83,7 @@ TEMPLATES = [
 WSGI_APPLICATION = 'config.wsgi.application'
 
 # Database: Oracle Database Free 23ai via thin mode (oracledb)
-ORACLE_USER = os.getenv('ORACLE_USER', 'SORNTOLA')
+ORACLE_USER = os.getenv('ORACLE_USER', 'TINKER')
 ORACLE_PASSWORD = os.getenv('ORACLE_PASSWORD', '123')
 ORACLE_HOST = os.getenv('ORACLE_HOST', 'localhost')
 ORACLE_PORT = os.getenv('ORACLE_PORT', '1521')
@@ -92,11 +92,11 @@ ORACLE_SERVICE = os.getenv('ORACLE_SERVICE', 'FREE')
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.oracle',
-        'NAME': ORACLE_SERVICE,
+        'NAME': f'{ORACLE_HOST}:{ORACLE_PORT}/{ORACLE_SERVICE}',
         'USER': ORACLE_USER,
         'PASSWORD': ORACLE_PASSWORD,
-        'HOST': ORACLE_HOST,
-        'PORT': ORACLE_PORT,
+        'HOST': '',
+        'PORT': '',
     }
 }
 

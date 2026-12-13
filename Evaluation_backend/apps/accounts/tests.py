@@ -51,7 +51,7 @@ class AccountsAuthTestCase(SimpleTestCase):
     def test_oracle_error_translation_handler(self):
         from apps.common.exceptions import parse_oracle_error
         # ORA-20001 (Missing required answer) should translate to ValidationError (HTTP 400)
-        ora_exc = Exception("ORA-20001: All required questions in section must be answered before submission\nORA-06512: at SORNTOLA.PKG_EVALUATION")
+        ora_exc = Exception("ORA-20001: All required questions in section must be answered before submission\nORA-06512: at TINKER.PKG_EVALUATION")
         parsed = parse_oracle_error(ora_exc)
         self.assertIsNotNone(parsed)
         self.assertEqual(parsed.status_code, 400)

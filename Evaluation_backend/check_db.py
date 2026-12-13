@@ -15,7 +15,7 @@ load_dotenv(env_path)
 import oracledb
 
 def run_db_check():
-    user = os.getenv('ORACLE_USER', 'SORNTOLA')
+    user = os.getenv('ORACLE_USER', 'TINKER')
     password = os.getenv('ORACLE_PASSWORD', '123')
     host = os.getenv('ORACLE_HOST', 'localhost')
     port = int(os.getenv('ORACLE_PORT', '1521'))

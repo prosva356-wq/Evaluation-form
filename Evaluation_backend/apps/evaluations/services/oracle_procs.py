@@ -23,7 +23,7 @@ def handle_oracle_db_error(func):
 
 class OracleEvaluationProcs:
     """
-    Thin service wrappers around SORNTOLA.PKG_EVALUATION stored procedures and functions.
+    Thin service wrappers around TINKER.PKG_EVALUATION stored procedures and functions.
     All state-modifying operations are wrapped in transaction.atomic().
     """
 
@@ -31,13 +31,13 @@ class OracleEvaluationProcs:
     @handle_oracle_db_error
     def in_scope(cls, cycle_id: int, org_unit_id: int | None = None, position_id: int | None = None) -> bool:
         """
-        Calls FUNCTION SORNTOLA.pkg_evaluation.in_scope
+        Calls FUNCTION TINKER.pkg_evaluation.in_scope
         Returns True if in scope (1), False otherwise (0).
         """
         with connection.cursor() as cur:
             raw_cur = getattr(cur, 'cursor', cur)
             result = raw_cur.callfunc(
-                "SORNTOLA.pkg_evaluation.in_scope",
+                "TINKER.pkg_evaluation.in_scope",
                 int,
                 [cycle_id, org_unit_id, position_id]
             )
@@ -47,13 +47,13 @@ class OracleEvaluationProcs:
     @handle_oracle_db_error
     def get_grade(cls, cycle_id: int | None, score: float) -> str:
         """
-        Calls FUNCTION SORNTOLA.pkg_evaluation.get_grade(cycle_id, score)
+        Calls FUNCTION TINKER.pkg_evaluation.get_grade(cycle_id, score)
         Returns grade code string (e.g. 'A', 'B', 'C', 'D', 'E').
         """
         with connection.cursor() as cur:
             raw_cur = getattr(cur, 'cursor', cur)
             return raw_cur.callfunc(
-                "SORNTOLA.pkg_evaluation.get_grade",
+                "TINKER.pkg_evaluation.get_grade",
                 str,
                 [cycle_id, float(score)]
             )
@@ -62,13 +62,13 @@ class OracleEvaluationProcs:
     @handle_oracle_db_error
     def rel_weight(cls, cycle_id: int | None, relationship_type: str) -> float:
         """
-        Calls FUNCTION SORNTOLA.pkg_evaluation.rel_weight(cycle_id, rel)
+        Calls FUNCTION TINKER.pkg_evaluation.rel_weight(cycle_id, rel)
         Returns weight as float.
         """
         with connection.cursor() as cur:
             raw_cur = getattr(cur, 'cursor', cur)
             return raw_cur.callfunc(
-                "SORNTOLA.pkg_evaluation.rel_weight",
+                "TINKER.pkg_evaluation.rel_weight",
                 float,
                 [cycle_id, relationship_type]
             )
@@ -78,13 +78,13 @@ class OracleEvaluationProcs:
     @transaction.atomic
     def generate_assignments(cls, cycle_id: int) -> int:
         """
-        Calls FUNCTION SORNTOLA.pkg_evaluation.generate_assignments(cycle_id)
+        Calls FUNCTION TINKER.pkg_evaluation.generate_assignments(cycle_id)
         Returns number of assignments created.
         """
         with connection.cursor() as cur:
             raw_cur = getattr(cur, 'cursor', cur)
             count = raw_cur.callfunc(
-                "SORNTOLA.pkg_evaluation.generate_assignments",
+                "TINKER.pkg_evaluation.generate_assignments",
                 int,
                 [cycle_id]
             )
@@ -95,13 +95,13 @@ class OracleEvaluationProcs:
     @transaction.atomic
     def submit_evaluation(cls, evaluation_id: int) -> None:
         """
-        Calls PROCEDURE SORNTOLA.pkg_evaluation.submit_evaluation(evaluation_id)
+        Calls PROCEDURE TINKER.pkg_evaluation.submit_evaluation(evaluation_id)
         Validates answers, computes section & total scores, and marks SUBMITTED.
         """
         with connection.cursor() as cur:
             raw_cur = getattr(cur, 'cursor', cur)
             raw_cur.callproc(
-                "SORNTOLA.pkg_evaluation.submit_evaluation",
+                "TINKER.pkg_evaluation.submit_evaluation",
                 [evaluation_id]
             )
 
@@ -110,13 +110,13 @@ class OracleEvaluationProcs:
     @transaction.atomic
     def calculate_results(cls, cycle_id: int) -> None:
         """
-        Calls PROCEDURE SORNTOLA.pkg_evaluation.calculate_results(cycle_id)
+        Calls PROCEDURE TINKER.pkg_evaluation.calculate_results(cycle_id)
         Aggregates all submitted evaluations for the cycle into EVALUATION_RESULTS.
         """
         with connection.cursor() as cur:
             raw_cur = getattr(cur, 'cursor', cur)
             raw_cur.callproc(
-                "SORNTOLA.pkg_evaluation.calculate_results",
+                "TINKER.pkg_evaluation.calculate_results",
                 [cycle_id]
             )
 
@@ -132,13 +132,13 @@ class OracleEvaluationProcs:
         user_id: int
     ) -> None:
         """
-        Calls PROCEDURE SORNTOLA.pkg_evaluation.apply_calibration
+        Calls PROCEDURE TINKER.pkg_evaluation.apply_calibration
         Records calibration adjustment and updates result score/grade.
         """
         with connection.cursor() as cur:
             raw_cur = getattr(cur, 'cursor', cur)
             raw_cur.callproc(
-                "SORNTOLA.pkg_evaluation.apply_calibration",
+                "TINKER.pkg_evaluation.apply_calibration",
                 [session_id, result_id, float(new_score), reason, user_id]
             )
 
@@ -147,12 +147,12 @@ class OracleEvaluationProcs:
     @transaction.atomic
     def publish_results(cls, cycle_id: int) -> None:
         """
-        Calls PROCEDURE SORNTOLA.pkg_evaluation.publish_results(cycle_id)
+        Calls PROCEDURE TINKER.pkg_evaluation.publish_results(cycle_id)
         Publishes cycle results and dispatches in-app notifications.
         """
         with connection.cursor() as cur:
             raw_cur = getattr(cur, 'cursor', cur)
             raw_cur.callproc(
-                "SORNTOLA.pkg_evaluation.publish_results",
+                "TINKER.pkg_evaluation.publish_results",
                 [cycle_id]
             )

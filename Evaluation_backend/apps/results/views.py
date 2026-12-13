@@ -269,7 +269,7 @@ class ApplyCalibrationView(APIView):
                     scheduled_at=timezone.now()
                 )
 
-        # Call Oracle PL/SQL procedure SORNTOLA.pkg_evaluation.apply_calibration
+        # Call Oracle PL/SQL procedure TINKER.pkg_evaluation.apply_calibration
         OracleEvaluationProcs.apply_calibration(
             session_id=session.id,
             result_id=result.id,

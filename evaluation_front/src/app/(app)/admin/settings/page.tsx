@@ -234,7 +234,7 @@ export default function SystemAdminSettingsPage() {
               </div>
               <div className="flex items-center justify-between py-1.5 border-b border-slate-50 dark:border-slate-800/50">
                 <span className="text-slate-500">Schema Owner</span>
-                <span className="font-mono font-bold text-slate-900 dark:text-white">SORNTOLA</span>
+                <span className="font-mono font-bold text-slate-900 dark:text-white">TINKER</span>
               </div>
               <div className="flex items-center justify-between py-1.5 border-b border-slate-50 dark:border-slate-800/50">
                 <span className="text-slate-500">Domain Tables Count</span>

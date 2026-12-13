@@ -34,7 +34,7 @@
                                ▼
 ┌─────────────────────────────────────────────────────────────┐
 │                 Oracle Database Free 23ai                   │
-│  - Schema: SORNTOLA                                         │
+│  - Schema: TINKER                                         │
 │  - 50 Domain Tables (managed = False in Django)             │
 │  - PKG_EVALUATION: Core Scoring & Calculation Engine        │
 │    * generate_assignments                                   │
@@ -55,7 +55,7 @@
   - 10-second automatic background draft autosave with visual save state indicator.
   - Interactive button-array rating cards with bilingual Khmer and English anchor labels (1: Unsatisfactory / មិនពេញចិត្ត through 5: Outstanding / ល្អប្រសើរខ្លាំង).
   - N/A toggle support and required question validation.
-  - Submission triggers Oracle PL/SQL `SORNTOLA.PKG_EVALUATION.submit_evaluation`.
+  - Submission triggers Oracle PL/SQL `TINKER.PKG_EVALUATION.submit_evaluation`.
 
 - **Results & Competency Radar (`/my-results/[id]`):**
   - Prominent final score display linked directly to `RATING_BANDS` grade color hex codes (A = Green, B = Blue, C = Yellow, D = Orange, E = Red).
@@ -65,7 +65,7 @@
 
 - **Calibration Board (`/admin/calibration`):**
   - Bell curve distribution summary with target vs actual quota percentages.
-  - Interactive score calibration modal with slider and mandatory justification reason calling `SORNTOLA.PKG_EVALUATION.apply_calibration`.
+  - Interactive score calibration modal with slider and mandatory justification reason calling `TINKER.PKG_EVALUATION.apply_calibration`.
 
 - **Security & Hardening:**
   - **Zero tokens in `localStorage`**: JWT access and refresh tokens are stored strictly in `httpOnly`, `SameSite=lax`, `Secure` cookies managed by Next.js BFF handlers.
@@ -78,7 +78,7 @@
 
 ## 3. Prerequisites
 
-- **Oracle Database Free 23ai** running locally on port `1521`, service `FREE`, schema `SORNTOLA`.
+- **Oracle Database Free 23ai** running locally on port `1521`, service `FREE`, schema `TINKER`.
 - **Python 3.12 or 3.13**
 - **Node.js 20+** and `npm`
 
@@ -105,7 +105,7 @@ pip install -r requirements.txt
 # DB_HOST=localhost
 # DB_PORT=1521
 # DB_SERVICE_NAME=FREE
-# ORACLE_USER=SORNTOLA
+# ORACLE_USER=TINKER
 # ORACLE_PASSWORD=123
 
 # 4. Apply Django administrative migrations
@@ -206,9 +206,9 @@ npm run test:e2e
 
 ## 8. Definition of Done Checklist
 
-- [x] Oracle 23ai Database schema owner `SORNTOLA` verified with valid `PKG_EVALUATION`.
+- [x] Oracle 23ai Database schema owner `TINKER` verified with valid `PKG_EVALUATION`.
 - [x] Domain models mapped with `managed = False` and uppercase Oracle identifiers.
-- [x] Custom User model mapped to `SORNTOLA.USERS` with zero conflict migrations.
+- [x] Custom User model mapped to `TINKER.USERS` with zero conflict migrations.
 - [x] PL/SQL wrapper service calling Oracle procs inside atomic transactions.
 - [x] BFF Auth pattern with `httpOnly`, `SameSite=lax`, `Secure` cookies; zero `localStorage` tokens.
 - [x] Transparent silent token refresh on 401 Unauthorized via Next.js proxy route handler.

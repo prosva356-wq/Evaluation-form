@@ -2,7 +2,7 @@ from django.test.runner import DiscoverRunner
 
 class ExistingDBTestRunner(DiscoverRunner):
     """
-    Test runner that executes tests against the existing Oracle schema (SORNTOLA)
+    Test runner that executes tests against the existing Oracle schema (TINKER)
     without attempting to execute SYSDBA operations like CREATE TABLESPACE.
     """
     def setup_databases(self, **kwargs):

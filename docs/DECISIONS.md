@@ -8,7 +8,7 @@ This document provides the complete technical documentation for the **Evaluation
 
 | Layer | Technologies & Libraries |
 | :--- | :--- |
-| **Database** | **Oracle Database Free (23ai)** (`oracledb` in Thin mode — no Instant Client required), Schema Owner: `SORNTOLA`, Service: `FREE`, Port: `1521`. PL/SQL Package `PKG_EVALUATION` for scoring & cycle automation, plus 5 analytical SQL Views. |
+| **Database** | **Oracle Database Free (23ai)** (`oracledb` in Thin mode — no Instant Client required), Schema Owner: `TINKER`, Service: `FREE`, Port: `1521`. PL/SQL Package `PKG_EVALUATION` for scoring & cycle automation, plus 5 analytical SQL Views. |
 | **Backend** | **Django 6.1.3**, **Django REST Framework 3.18.3**, `djangorestframework-simplejwt 5.5.1` (JWT auth), `drf-spectacular 0.30.0` (OpenAPI 3 / Swagger / Redoc), `django-cors-headers 4.9.0`, `django-filter 26.2`, `django-ratelimit`, `pillow >= 11.0.0`, `python-dotenv >= 1.0.1`. |
 | **Frontend** | **Next.js 16.4.6** (App Router + Turbopack/Webpack), **React 19.3.0**, **TypeScript 5**, **Tailwind CSS 4.3.3**, **TanStack React Query 5.108.2**, **Recharts 3.11.0**, **next-intl 4.15.3** (English + Khmer i18n), **next-themes 0.4.6** (Light/Dark mode), **Lucide React 1.77.0**, **Sonner 2.0.8** (toast notifications). |
 | **Auth & Security** | Backend-for-Frontend (BFF) cookie proxy in Next.js (`httpOnly`, `SameSite=lax` cookies for `access_token` & `refresh_token`), silent 401 token refresh, IP-based login rate limiting (5/min), account lockout (`SYSTEM_SETTINGS`), RBAC (`ROLES`, `PERMISSIONS`, `USER_ROLES`). |
@@ -26,7 +26,7 @@ flowchart LR
     BFFProxy["Next.js API Proxy (/api/proxy/[...path])"]
     DRF["Django 6 + DRF (/api/v1/*)"]
     Procs["OracleEvaluationProcs Bridge"]
-    Oracle["Oracle Database 23ai (SORNTOLA)"]
+    Oracle["Oracle Database 23ai (TINKER)"]
     PKG["PL/SQL Package: PKG_EVALUATION"]
 
     Browser --> MW
@@ -48,12 +48,12 @@ flowchart LR
    - Authentication endpoints (`/api/auth/login`, `/api/auth/register`, `/api/auth/logout`, `/api/auth/session`) store JWT tokens strictly in `httpOnly` cookies — tokens are never stored in `localStorage`.
    - All client API calls go through `/api/proxy/[...path]`, which attaches the `Authorization: Bearer <access_token>` header and automatically refreshes expired tokens via `/api/v1/auth/refresh/` on `401 Unauthorized`.
 2. **Django REST API (`Evaluation_backend`)**:
-   - Custom user model `AUTH_USER_MODEL = 'accounts.User'` mapped directly to `SORNTOLA.USERS` (`managed = False`).
+   - Custom user model `AUTH_USER_MODEL = 'accounts.User'` mapped directly to `TINKER.USERS` (`managed = False`).
    - All 50 domain tables use `class Meta: managed = False` so Oracle owns the schema DDL.
    - `OracleEmptyStringCleanMixin` converts empty strings `""` to `None` before saving (because Oracle treats `''` as `NULL`).
    - Global exception handler (`apps.common.exceptions.custom_exception_handler`) normalizes error responses to `{"error": "...", "code": <status>, "success": false, "details": ...}` and translates `ORA-20001..20031` to HTTP `400`, `ORA-20040..20041` to HTTP `413`.
-3. **Oracle 23ai Database & PL/SQL Engine (`SORNTOLA`)**:
-   - Core workflow computations (`generate_assignments`, `submit_evaluation`, `calculate_results`, `apply_calibration`, `publish_results`, `in_scope`, `get_grade`, `rel_weight`) run inside `SORNTOLA.PKG_EVALUATION`.
+3. **Oracle 23ai Database & PL/SQL Engine (`TINKER`)**:
+   - Core workflow computations (`generate_assignments`, `submit_evaluation`, `calculate_results`, `apply_calibration`, `publish_results`, `in_scope`, `get_grade`, `rel_weight`) run inside `TINKER.PKG_EVALUATION`.
    - Analytical dashboards query pre-built Oracle Views (`V_CYCLE_PROGRESS`, `V_GRADE_DISTRIBUTION`, `V_OVERDUE_ASSIGNMENTS`, `V_RESULTS_DETAIL`, `V_UNIT_COMPETENCY_AVG`).
 
 ---
@@ -106,7 +106,7 @@ flowchart TD
 
 ## 4. Database Schema (50 Oracle Domain Tables & 5 Views)
 
-> Schema Owner: `SORNTOLA` (Oracle 23ai Free). Django internal tables (`DJANGO_*`, `AUTH_*`) are excluded from the domain count below.
+> Schema Owner: `TINKER` (Oracle 23ai Free). Django internal tables (`DJANGO_*`, `AUTH_*`) are excluded from the domain count below.
 
 ### 4.1 Core Entity Relationships Diagram
 
@@ -939,8 +939,8 @@ erDiagram
 
 ## 6. Key Engineering Decisions Log
 
-1. **Oracle-Managed Schema (`managed = False`)**: All 50 domain tables are owned and constrained directly in Oracle (`SORNTOLA`), preventing Django migration drift while preserving native PL/SQL triggers, check constraints, and views.
-2. **PL/SQL Scoring Delegation**: Business-critical scoring, assignment generation, calibration, and result publishing execute atomically inside `SORNTOLA.PKG_EVALUATION` via `OracleEvaluationProcs`.
+1. **Oracle-Managed Schema (`managed = False`)**: All 50 domain tables are owned and constrained directly in Oracle (`TINKER`), preventing Django migration drift while preserving native PL/SQL triggers, check constraints, and views.
+2. **PL/SQL Scoring Delegation**: Business-critical scoring, assignment generation, calibration, and result publishing execute atomically inside `TINKER.PKG_EVALUATION` via `OracleEvaluationProcs`.
 3. **N+1 Query Elimination & BLOB Deferral**: Endpoints use `.select_related()` / `.prefetch_related()` and defer heavy `BLOB` columns (`USER_AVATARS.IMAGE_DATA`, `ATTACHMENTS.FILE_DATA`) from list queries, serving binaries only on dedicated streaming endpoints with MD5 `ETag` headers.
 4. **BFF Cookie Security**: JWT tokens remain strictly server-side/cookie-bound (`httpOnly`), invisible to client-side JS (`localStorage`), with transparent 401 refresh in `/api/proxy/[...path]`.
 5. **Bilingual & Theme Support**: Full English (`en`) and Khmer (`km`) static UI + database bilingual columns (`*_KM`), paired with unified light/dark theming via Tailwind CSS & `next-themes`.
