@@ -29,6 +29,7 @@ class SystemSettingsView(APIView):
             raise NotFound(f"Setting {key} not found")
 
         now = timezone.now()
+        old_val = setting.setting_value
         setting.setting_value = str(new_val)
         setting.updated_by = request.user
         setting.updated_at = now
@@ -41,7 +42,8 @@ class SystemSettingsView(APIView):
             entity_type="SYSTEM_SETTING",
             entity_id=setting.id,
             ip_address=request.META.get('REMOTE_ADDR'),
-            payload_json={"setting_key": key, "new_value": str(new_val)},
+            old_values={"setting_key": key, "value": old_val},
+            new_values={"setting_key": key, "value": str(new_val)},
             created_at=now
         )
 

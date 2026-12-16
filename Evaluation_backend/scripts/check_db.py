@@ -4,7 +4,7 @@ from pathlib import Path
 from dotenv import load_dotenv
 
 # Base directory
-BASE_DIR = Path(__file__).resolve().parent
+BASE_DIR = Path(__file__).resolve().parent.parent
 
 # Load .ENV
 env_path = BASE_DIR / '.ENV'
@@ -16,7 +16,9 @@ import oracledb
 
 def run_db_check():
     user = os.getenv('ORACLE_USER', 'TINKER')
-    password = os.getenv('ORACLE_PASSWORD', '123')
+    password = os.getenv('ORACLE_PASSWORD')
+    if not password:
+        sys.exit('ORACLE_PASSWORD is not set. Define it in .env (see .env.example).')
     host = os.getenv('ORACLE_HOST', 'localhost')
     port = int(os.getenv('ORACLE_PORT', '1521'))
     service_name = os.getenv('ORACLE_SERVICE', 'FREE')

@@ -14,4 +14,4 @@ class AuditLogSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = AuditLog
-        fields = ['id', 'actor_id', 'actor_name', 'actor_username', 'action', 'entity_type', 'entity_id', 'ip_address', 'user_agent', 'payload_json', 'created_at']
+        fields = ['id', 'actor_id', 'actor_name', 'actor_username', 'action', 'entity_type', 'entity_id', 'ip_address', 'user_agent', 'old_values', 'new_values', 'created_at']

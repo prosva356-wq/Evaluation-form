@@ -18,15 +18,14 @@ def sync_user_evaluation_results(user):
     Zero mixing of submissions across forms.
     """
     try:
-        # 1. Clean up any stale mock evaluations generated for this user
-        Evaluation.objects.filter(
-            assignment__evaluatee=user,
-            assignment__form__code__in=['FORM-VAOO-2026', 'FORM-TOLA-2026']
-        ).delete()
-        EvaluationAssignment.objects.filter(
+        # Only results this function itself generated (dedicated per-form cycles,
+        # never calibrated) may be removed. Institutional results produced by the
+        # Oracle PKG_EVALUATION flow and calibrated results are never touched.
+        auto_results = EvaluationResult.objects.filter(
             evaluatee=user,
-            form__code__in=['FORM-VAOO-2026', 'FORM-TOLA-2026']
-        ).delete()
+            cycle__code__startswith='CYC-FORM-',
+            calibrated_score__isnull=True,
+        )
 
         # 2. Fetch all real submitted evaluations for this user (either evaluated directly, or responses to forms authored by this user)
         real_evals = Evaluation.objects.filter(
@@ -35,8 +34,8 @@ def sync_user_evaluation_results(user):
         ).select_related('assignment__cycle', 'assignment__form')
 
         if not real_evals.exists():
-            # If no real evaluations exist, remove stale results so user sees accurate empty state
-            EvaluationResult.objects.filter(evaluatee=user).delete()
+            # No submissions left: drop only stale auto-generated results
+            auto_results.delete()
             return
 
         # 3. Group evaluations strictly by FORM so each form maintains its own distinct result card
@@ -138,6 +137,9 @@ def sync_user_evaluation_results(user):
             summary_text = "\n\n".join(summary_parts) if summary_parts else f"Evaluation result calculated from {count} real respondent submissions."
 
             # Clean and update or create EvaluationResult for (cycle, user)
+            # New results start as PUBLISHED (instant feedback for form authors).
+            # Existing results keep their status, so approval / calibration /
+            # acknowledgment / appeal workflow states are never overwritten.
             res, _ = EvaluationResult.objects.get_or_create(cycle=cycle, evaluatee=user, defaults={
                 'calculated_score': real_avg,
                 'final_score': real_avg,
@@ -148,15 +150,15 @@ def sync_user_evaluation_results(user):
             })
 
             res.calculated_score = real_avg
-            res.calibrated_score = None
-            res.final_score = real_avg
-            res.final_grade = grade_code
+            if res.calibrated_score is None:
+                res.final_score = real_avg
+                res.final_grade = grade_code
+            # else: keep the admin-calibrated final score and grade
             res.self_score = self_avg
             res.peer_score = peer_avg
             res.manager_score = mgr_avg
             res.student_score = ext_avg
             res.response_count = count
-            res.status = ResultStatus.PUBLISHED
             res.summary_comment = summary_text
             if not res.published_at:
                 res.published_at = timezone.now()
@@ -200,9 +202,9 @@ def sync_user_evaluation_results(user):
                         response_count=count
                     )
 
-        # Clean up any stale results for cycles that are no longer active for this user
+        # Remove stale auto-generated results only (see auto_results above)
         if active_cycle_ids:
-            EvaluationResult.objects.filter(evaluatee=user).exclude(cycle_id__in=active_cycle_ids).delete()
+            auto_results.exclude(cycle_id__in=active_cycle_ids).delete()
 
     except Exception as exc:
         logger.exception("Error syncing user evaluation results: %s", exc)

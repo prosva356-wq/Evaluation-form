@@ -37,25 +37,25 @@ class ReportsSummaryView(APIView):
     def get(self, request):
         cycle_id = request.query_params.get('cycle_id')
 
+        # The Oracle views below are organisation-wide, so only administrators
+        # may read them. Regular users get empty lists (response shape unchanged).
+        def org_wide(model):
+            if not is_admin(request.user):
+                return model.objects.none()
+            qs = model.objects.all()
+            return qs.filter(cycle_id=cycle_id) if cycle_id else qs
+
         # 1. Cycle Progress from Oracle view v_cycle_progress
-        progress_qs = CycleProgressView.objects.all()
-        if cycle_id:
-            progress_qs = progress_qs.filter(cycle_id=cycle_id)
+        progress_qs = org_wide(CycleProgressView)
 
         # 2. Grade Distribution from Oracle view v_grade_distribution
-        grade_qs = GradeDistributionView.objects.all()
-        if cycle_id:
-            grade_qs = grade_qs.filter(cycle_id=cycle_id)
+        grade_qs = org_wide(GradeDistributionView)
 
         # 3. Unit Competency Averages from Oracle view v_unit_competency_avg
-        unit_qs = UnitCompetencyAvgView.objects.all()
-        if cycle_id:
-            unit_qs = unit_qs.filter(cycle_id=cycle_id)
+        unit_qs = org_wide(UnitCompetencyAvgView)
 
         # 4. Overdue Assignments from Oracle view v_overdue_assignments
-        overdue_qs = OverdueAssignmentView.objects.all()
-        if cycle_id:
-            overdue_qs = overdue_qs.filter(cycle_id=cycle_id)
+        overdue_qs = org_wide(OverdueAssignmentView)
 
         # 5. Cycles List
         cycles = EvaluationCycle.objects.all().order_by('-start_date')

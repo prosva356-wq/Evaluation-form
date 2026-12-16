@@ -4,13 +4,15 @@ from apps.common.models import OracleEmptyStringCleanMixin
 
 class AuditLog(models.Model, OracleEmptyStringCleanMixin):
     id = models.BigAutoField(primary_key=True)
-    actor = models.ForeignKey('accounts.User', on_delete=models.DO_NOTHING, null=True, blank=True, db_column='actor_id')
-    action = models.CharField(max_length=100)
-    entity_type = models.CharField(max_length=50)
+    # Column names mirror TINKER.AUDIT_LOGS in schema_in_oracle.sql
+    actor = models.ForeignKey('accounts.User', on_delete=models.DO_NOTHING, null=True, blank=True, db_column='user_id')
+    action = models.CharField(max_length=50)
+    entity_type = models.CharField(max_length=50, null=True, blank=True)
     entity_id = models.BigIntegerField(null=True, blank=True)
     ip_address = models.CharField(max_length=45, null=True, blank=True)
     user_agent = models.CharField(max_length=500, null=True, blank=True)
-    payload_json = models.JSONField(null=True, blank=True)
+    old_values = models.JSONField(null=True, blank=True)
+    new_values = models.JSONField(null=True, blank=True)
     created_at = models.DateTimeField(default=timezone.now)
 
     class Meta:

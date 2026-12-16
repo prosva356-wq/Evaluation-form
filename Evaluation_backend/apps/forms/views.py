@@ -29,7 +29,7 @@ from .serializers import (
     FormQuestionSerializer
 )
 from apps.accounts.models import User
-from apps.cycles.models import EvaluationCycle, CycleForm, RelationshipType
+from apps.cycles.models import EvaluationCycle, EvaluationType, CycleForm, RelationshipType
 from apps.evaluations.models import (
     EvaluationAssignment,
     Evaluation,
