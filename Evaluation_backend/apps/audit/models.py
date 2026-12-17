@@ -4,7 +4,7 @@ from apps.common.models import OracleEmptyStringCleanMixin
 
 class AuditLog(models.Model, OracleEmptyStringCleanMixin):
     id = models.BigAutoField(primary_key=True)
-    # Column names mirror TINKER.AUDIT_LOGS in schema_in_oracle.sql
+    # Column names mirror TINKER.AUDIT_LOGS in database/oracle_evaluation_schema.sql
     actor = models.ForeignKey('accounts.User', on_delete=models.DO_NOTHING, null=True, blank=True, db_column='user_id')
     action = models.CharField(max_length=50)
     entity_type = models.CharField(max_length=50, null=True, blank=True)
@@ -69,3 +69,4 @@ class SystemSetting(models.Model, OracleEmptyStringCleanMixin):
             return val
         except cls.DoesNotExist:
             return default
+
