@@ -455,8 +455,14 @@ export default function CyclesScopePage() {
                     <h2 className="text-lg font-bold text-slate-900 dark:text-white">{cycle.name}</h2>
                     {cycle.cycle_forms?.length ? (
                       <p className="text-xs text-slate-600 dark:text-slate-300 mt-1">
-                        Form: <strong>{cycle.cycle_forms.map((f) => `${f.form_code} — ${f.form_name}`).join(", ")}</strong>
-                        {cycle.cycle_forms.map((f) => ` (${f.form_status})`).join("")}
+                        Form: <strong>{(() => {
+                          const uniqueForms = Array.from(
+                            new Map(cycle.cycle_forms.map((form) => [form.form_id, form])).values()
+                          );
+                          return uniqueForms
+                            .map((form) => `${form.form_code} — ${form.form_name} (${form.form_status})`)
+                            .join(", ");
+                        })()}</strong>
                       </p>
                     ) : (
                       <p className="text-xs text-amber-600 mt-1">No form attached</p>
@@ -635,7 +641,11 @@ export default function CyclesScopePage() {
               <div>
                 <label className="font-semibold block mb-1">Form</label>
                 {detailCycle.cycle_forms?.length ? (
-                  <p className="text-amber-600 mb-2">Currently attached: {detailCycle.cycle_forms.map((f) => `${f.form_code} — ${f.form_name}`).join(", ")}</p>
+                  <p className="text-amber-600 mb-2">
+                    Currently attached: {Array.from(
+                      new Map(detailCycle.cycle_forms.map((form) => [form.form_id, form])).values()
+                    ).map((form) => `${form.form_code} — ${form.form_name}`).join(", ")}
+                  </p>
                 ) : (
                   <p className="text-amber-600 mb-2">No form attached</p>
                 )}

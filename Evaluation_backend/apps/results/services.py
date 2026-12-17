@@ -1,5 +1,4 @@
 import logging
-from django.db import models
 from django.utils import timezone
 from apps.evaluations.models import Evaluation, EvaluationAnswer, EvaluationAssignment
 from apps.forms.models import EvaluationForm, RatingBand, Competency
@@ -27,9 +26,10 @@ def sync_user_evaluation_results(user):
             calibrated_score__isnull=True,
         )
 
-        # 2. Fetch all real submitted evaluations for this user (either evaluated directly, or responses to forms authored by this user)
+        # Results belong to the evaluation's evaluatee. A form author is not
+        # the evaluatee merely because they own the form.
         real_evals = Evaluation.objects.filter(
-            models.Q(assignment__evaluatee=user) | models.Q(assignment__form__created_by=user),
+            assignment__evaluatee=user,
             status='SUBMITTED'
         ).select_related('assignment__cycle', 'assignment__form')
 
@@ -51,56 +51,20 @@ def sync_user_evaluation_results(user):
                 continue
 
             f_evals = real_evals.filter(assignment__form_id=f_id)
+            dedicated_cycle = EvaluationCycle.objects.filter(code=f"CYC-FORM-{f_id}").first()
+            if dedicated_cycle and f_evals.filter(assignment__cycle=dedicated_cycle).exists():
+                f_evals = f_evals.filter(assignment__cycle=dedicated_cycle)
+                cycle = dedicated_cycle
+            elif f_evals.exists():
+                cycle = f_evals.first().assignment.cycle
+            else:
+                continue
             scores = [float(e.overall_score) for e in f_evals if e.overall_score is not None]
             if not scores:
                 continue
 
             real_avg = round(sum(scores) / len(scores), 2)
             count = len(scores)
-
-            # Cycle determination: user-created forms have dedicated cycles; institutional evals keep assigned cycle
-            if form.created_by_id == user.id:
-                cycle_code = f"CYC-FORM-{form.id}"
-                cycle_name = f"{form.name} ({form.code})" if form.code else form.name
-                eval_type = form.evaluation_type or EvaluationType.objects.first()
-                now = timezone.now()
-                admin_user = form.created_by or user
-
-                cycle, _ = EvaluationCycle.objects.get_or_create(
-                    code=cycle_code,
-                    defaults={
-                        'name': cycle_name,
-                        'evaluation_type': eval_type,
-                        'start_date': now.date(),
-                        'end_date': now.date() + timezone.timedelta(days=365),
-                        'status': 'OPEN',
-                        'created_by': admin_user
-                    }
-                )
-                if cycle.name != cycle_name:
-                    cycle.name = cycle_name
-                    cycle.save()
-
-                CycleForm.objects.get_or_create(
-                    cycle=cycle,
-                    form=form,
-                    defaults={'relationship_type': 'EXTERNAL', 'weight_in_final': 100.00}
-                )
-
-                # Safely associate assignments for this form to this dedicated cycle
-                for asg in EvaluationAssignment.objects.filter(form_id=f_id, evaluatee=user).exclude(cycle=cycle):
-                    exists = EvaluationAssignment.objects.filter(
-                        cycle=cycle,
-                        evaluatee=asg.evaluatee,
-                        evaluator=asg.evaluator,
-                        relationship_type=asg.relationship_type,
-                        course_offering=asg.course_offering
-                    ).exclude(id=asg.id).exists()
-                    if not exists:
-                        asg.cycle = cycle
-                        asg.save(update_fields=['cycle'])
-            else:
-                cycle = f_evals.first().assignment.cycle
 
             active_cycle_ids.append(cycle.id)
 
