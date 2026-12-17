@@ -21,7 +21,7 @@ def run_db_check():
         sys.exit('ORACLE_PASSWORD is not set. Define it in .env (see .env.example).')
     host = os.getenv('ORACLE_HOST', 'localhost')
     port = int(os.getenv('ORACLE_PORT', '1521'))
-    service_name = os.getenv('ORACLE_SERVICE', 'FREE')
+    service_name = os.getenv('ORACLE_SERVICE', 'FREEPDB1')
 
     print("=" * 60)
     print("ORACLE DATABASE HEALTH & SCHEMA CHECK")
@@ -119,3 +119,4 @@ def run_db_check():
 
 if __name__ == '__main__':
     run_db_check()
+

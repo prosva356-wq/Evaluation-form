@@ -87,7 +87,7 @@ ORACLE_USER = os.getenv('ORACLE_USER', 'TINKER')
 ORACLE_PASSWORD = os.getenv('ORACLE_PASSWORD', '123')
 ORACLE_HOST = os.getenv('ORACLE_HOST', 'localhost')
 ORACLE_PORT = os.getenv('ORACLE_PORT', '1521')
-ORACLE_SERVICE = os.getenv('ORACLE_SERVICE', 'FREE')
+ORACLE_SERVICE = os.getenv('ORACLE_SERVICE', 'FREEPDB1')
 
 DATABASES = {
     'default': {
@@ -183,3 +183,4 @@ CSRF_TRUSTED_ORIGINS = [
     "http://127.0.0.1:3000",
 ]
 CORS_ALLOW_CREDENTIALS = True
+

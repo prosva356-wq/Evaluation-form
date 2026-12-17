@@ -78,7 +78,7 @@
 
 ## 3. Prerequisites
 
-- **Oracle Database Free 23ai** running locally on port `1521`, service `FREE`, schema `TINKER`.
+- **Oracle Database Free 23ai** running locally on port `1521`, service `FREEPDB1`, schema `TINKER`.
 - **Python 3.12 or 3.13**
 - **Node.js 20+** and `npm`
 
@@ -104,7 +104,7 @@ pip install -r requirements.txt
 # 3. Verify .env file (pre-configured)
 # DB_HOST=localhost
 # DB_PORT=1521
-# DB_SERVICE_NAME=FREE
+# ORACLE_SERVICE=FREEPDB1
 # ORACLE_USER=TINKER
 # ORACLE_PASSWORD=123
 
@@ -219,3 +219,4 @@ npm run test:e2e
 - [x] BLOB fields deferred on list endpoints; binary streaming with ETags and caching.
 - [x] Modern responsive UI with Tailwind CSS v4, dark mode support, and Khmer font support.
 - [x] All unit, integration, and E2E tests passing.
+
