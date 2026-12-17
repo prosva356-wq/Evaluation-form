@@ -183,7 +183,7 @@ class FormAddSectionView(APIView):
         if not (is_admin(request.user) or form.created_by_id == request.user.id):
             raise PermissionDenied("Only administrators or the creator can modify form sections")
 
-        serializer = CreateSectionSerializer(data=request.data)
+        serializer = CreateSectionSerializer(data=request.data, context={'form': form})
         serializer.is_valid(raise_exception=True)
         section = serializer.save(form=form)
         return Response({
@@ -195,6 +195,42 @@ class FormAddSectionView(APIView):
 
 class FormSectionDetailView(APIView):
     permission_classes = [IsAuthenticated]
+
+    def put(self, request, pk):
+        try:
+            section = FormSection.objects.select_related('form').get(pk=pk)
+        except FormSection.DoesNotExist:
+            raise NotFound("Section not found")
+        if not (is_admin(request.user) or section.form.created_by_id == request.user.id):
+            raise PermissionDenied("Only administrators or the creator can modify form sections")
+
+        serializer = CreateSectionSerializer(
+            section,
+            data=request.data,
+            partial=False,
+            context={'form': section.form},
+        )
+        serializer.is_valid(raise_exception=True)
+        section = serializer.save()
+        return Response(CreateSectionSerializer(section).data)
+
+    def patch(self, request, pk):
+        try:
+            section = FormSection.objects.select_related('form').get(pk=pk)
+        except FormSection.DoesNotExist:
+            raise NotFound("Section not found")
+        if not (is_admin(request.user) or section.form.created_by_id == request.user.id):
+            raise PermissionDenied("Only administrators or the creator can modify form sections")
+
+        serializer = CreateSectionSerializer(
+            section,
+            data=request.data,
+            partial=True,
+            context={'form': section.form},
+        )
+        serializer.is_valid(raise_exception=True)
+        section = serializer.save()
+        return Response(CreateSectionSerializer(section).data)
 
     def delete(self, request, pk):
         try:
@@ -218,13 +254,49 @@ class FormAddQuestionView(APIView):
         if not (is_admin(request.user) or section.form.created_by_id == request.user.id):
             raise PermissionDenied("Only administrators or the creator can modify form questions")
 
-        serializer = CreateQuestionSerializer(data=request.data)
+        serializer = CreateQuestionSerializer(data=request.data, context={'section': section})
         serializer.is_valid(raise_exception=True)
         question = serializer.save(section=section)
         return Response(FormQuestionSerializer(question).data, status=status.HTTP_201_CREATED)
 
 class FormQuestionDetailView(APIView):
     permission_classes = [IsAuthenticated]
+
+    def put(self, request, pk):
+        try:
+            question = FormQuestion.objects.select_related('section__form').get(pk=pk)
+        except FormQuestion.DoesNotExist:
+            raise NotFound("Question not found")
+        if not (is_admin(request.user) or question.section.form.created_by_id == request.user.id):
+            raise PermissionDenied("Only administrators or the creator can modify questions")
+
+        serializer = CreateQuestionSerializer(
+            question,
+            data=request.data,
+            partial=False,
+            context={'section': question.section},
+        )
+        serializer.is_valid(raise_exception=True)
+        question = serializer.save()
+        return Response(FormQuestionSerializer(question).data)
+
+    def patch(self, request, pk):
+        try:
+            question = FormQuestion.objects.select_related('section__form').get(pk=pk)
+        except FormQuestion.DoesNotExist:
+            raise NotFound("Question not found")
+        if not (is_admin(request.user) or question.section.form.created_by_id == request.user.id):
+            raise PermissionDenied("Only administrators or the creator can modify questions")
+
+        serializer = CreateQuestionSerializer(
+            question,
+            data=request.data,
+            partial=True,
+            context={'section': question.section},
+        )
+        serializer.is_valid(raise_exception=True)
+        question = serializer.save()
+        return Response(FormQuestionSerializer(question).data)
 
     def delete(self, request, pk):
         try:

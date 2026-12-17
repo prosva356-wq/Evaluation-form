@@ -14,3 +14,6 @@ dist/
 .DS_Store
 Thumbs.db
 
+
+evaluation_front/test-results/
+fixes.patch

@@ -4,6 +4,7 @@ from rest_framework import status
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
+from rest_framework.exceptions import PermissionDenied
 from drf_spectacular.utils import extend_schema
 
 from .models import (
@@ -35,6 +36,8 @@ class ReportsSummaryView(APIView):
 
     @extend_schema(responses={200: dict})
     def get(self, request):
+        if not is_admin(request.user):
+            raise PermissionDenied("Only administrators can view organization reports")
         cycle_id = request.query_params.get('cycle_id')
 
         # The Oracle views below are organisation-wide, so only administrators
@@ -143,6 +146,8 @@ class FormReportsListView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
+        if not is_admin(request.user):
+            raise PermissionDenied("Only administrators can view organization reports")
         is_admin_user = is_admin(request.user)
         scope = request.query_params.get('scope')
         author_id = request.query_params.get('author_id')
@@ -185,6 +190,8 @@ class FormReportDetailView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request, pk):
+        if not is_admin(request.user):
+            raise PermissionDenied("Only administrators can view organization reports")
         try:
             form = EvaluationForm.objects.select_related('evaluation_type', 'created_by').prefetch_related(
                 'sections__questions__options',
@@ -368,6 +375,8 @@ class ReportSnapshotCreateView(APIView):
     permission_classes = [IsAuthenticated]
 
     def post(self, request):
+        if not is_admin(request.user):
+            raise PermissionDenied("Only administrators can create organization report snapshots")
         cycle_id = request.data.get('cycle_id')
         report_type = request.data.get('report_type', 'EXECUTIVE_SUMMARY')
         snapshot_payload = request.data.get('snapshot_data', {})

@@ -1,4 +1,5 @@
 from rest_framework import serializers
+from decimal import Decimal
 from .models import (
     RatingScale,
     RatingScaleLevel,
@@ -176,7 +177,7 @@ class CreateEvaluationFormSerializer(serializers.ModelSerializer):
                 attrs['evaluation_type'] = EvaluationType.objects.get(pk=attrs.pop('evaluation_type_id'))
             except EvaluationType.DoesNotExist:
                 raise serializers.ValidationError({'evaluation_type_id': 'Evaluation type not found.'})
-        elif 'evaluation_type' not in attrs:
+        elif 'evaluation_type' not in attrs and not self.instance:
             from apps.cycles.models import EvaluationType
             first_type = EvaluationType.objects.first()
             if first_type:
@@ -246,6 +247,29 @@ class CreateSectionSerializer(serializers.ModelSerializer):
         model = FormSection
         fields = ['id', 'title', 'title_km', 'description', 'weight', 'sort_order']
 
+    def validate(self, attrs):
+        form = self.context.get('form')
+        if self.instance is not None and 'weight' not in attrs:
+            return attrs
+        weight = attrs.get('weight', getattr(self.instance, 'weight', None))
+        if form is not None and weight is not None:
+            existing = sum(
+                (Decimal(str(section.weight)) for section in form.sections.all()),
+                Decimal('0'),
+            )
+            if self.instance is not None:
+                existing -= Decimal(str(self.instance.weight))
+            total = existing + Decimal(str(weight))
+            if existing > Decimal('0') and abs(total - Decimal('100')) > Decimal('0.01'):
+                raise serializers.ValidationError({
+                    'weight': f'Section weights must total 100%. Current total would be {total}.'
+                })
+            if total > Decimal('100') + Decimal('0.01'):
+                raise serializers.ValidationError({
+                    'weight': f'Section weights must not exceed 100%. Current total would be {total}.'
+                })
+        return attrs
+
 class CreateQuestionSerializer(serializers.ModelSerializer):
     question_type = serializers.CharField()
     competency_id = serializers.IntegerField(write_only=True, required=False, allow_null=True)
@@ -275,6 +299,29 @@ class CreateQuestionSerializer(serializers.ModelSerializer):
         if value not in QuestionType.values:
             raise serializers.ValidationError(f"Invalid question type: {value}. Allowed choices: {QuestionType.values}")
         return value
+
+    def validate(self, attrs):
+        section = self.context.get('section')
+        if self.instance is not None and 'weight' not in attrs:
+            return attrs
+        weight = attrs.get('weight', getattr(self.instance, 'weight', None))
+        if section is not None and weight is not None:
+            existing = sum(
+                (Decimal(str(question.weight)) for question in section.questions.all()),
+                Decimal('0'),
+            )
+            if self.instance is not None:
+                existing -= Decimal(str(self.instance.weight))
+            total = existing + Decimal(str(weight))
+            if existing > Decimal('0') and abs(total - Decimal('100')) > Decimal('0.01'):
+                raise serializers.ValidationError({
+                    'weight': f'Question weights must total 100% within this section. Current total would be {total}.'
+                })
+            if total > Decimal('100') + Decimal('0.01'):
+                raise serializers.ValidationError({
+                    'weight': f'Question weights must not exceed 100% within this section. Current total would be {total}.'
+                })
+        return attrs
 
     def create(self, validated_data):
         options_data = self.initial_data.get('options', [])

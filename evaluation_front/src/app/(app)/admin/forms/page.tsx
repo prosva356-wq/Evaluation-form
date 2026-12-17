@@ -244,6 +244,16 @@ export default function FormsBuilderPage() {
       if (res.ok) {
         const detail = await res.json();
         setSelectedFormDetail(detail);
+        const sectionsCount = detail.sections?.length || 0;
+        const questionsCount = (detail.sections || []).reduce(
+          (total: number, section: { questions?: unknown[] }) => total + (section.questions?.length || 0),
+          0
+        );
+        setForms((current) => current.map((form) =>
+          form.id === id
+            ? { ...form, sections_count: sectionsCount, questions_count: questionsCount }
+            : form
+        ));
       }
     } catch {
       toast.error("Failed to load form details");
@@ -295,6 +305,14 @@ export default function FormsBuilderPage() {
   const handleAddSection = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedFormDetail) return;
+    const otherWeight = (selectedFormDetail.sections || []).reduce(
+      (sum: number, section: { weight: number | string }) => sum + Number(section.weight || 0),
+      0
+    );
+    if (Math.abs(otherWeight + Number(sectionWeight) - 100) > 0.01) {
+      toast.error(`Section weights must total 100% (currently ${(otherWeight + Number(sectionWeight)).toFixed(2)}%)`);
+      return;
+    }
     setIsSubmitting(true);
     try {
       const res = await fetch(`/api/proxy/v1/forms/${selectedFormDetail.id}/sections/`, {
@@ -330,6 +348,18 @@ export default function FormsBuilderPage() {
   const handleAddQuestion = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!targetSectionId || !selectedFormDetail) return;
+
+    const targetSection = (selectedFormDetail.sections || []).find(
+      (section: { id: number }) => section.id === targetSectionId
+    ) as { questions?: Array<{ weight: number | string }> } | undefined;
+    const existingQuestionWeight = (targetSection?.questions || []).reduce(
+      (sum: number, question: { weight: number | string }) => sum + Number(question.weight || 0),
+      0
+    );
+    if (Math.abs(existingQuestionWeight + Number(questionWeight) - 100) > 0.01) {
+      toast.error(`Question weights must total 100% (currently ${(existingQuestionWeight + Number(questionWeight)).toFixed(2)}%)`);
+      return;
+    }
 
     const isChoice = questionType === "SINGLE_CHOICE" || questionType === "MULTI_CHOICE";
     const validOptions = questionOptions

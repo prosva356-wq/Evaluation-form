@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useMemo, Suspense } from "react";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   BarChart3,
   TrendingUp,
@@ -202,6 +202,7 @@ export default function ReportsAnalyticsPage() {
 
 function ReportsContent() {
   const searchParams = useSearchParams();
+  const router = useRouter();
   const urlFormId = searchParams.get("form_id");
 
   const { user } = useAuth();
@@ -210,8 +211,15 @@ function ReportsContent() {
     user?.is_superuser ||
     user?.is_staff ||
     userRoles.includes("SUPER_ADMIN") ||
-    userRoles.includes("HR_ADMIN")
+    userRoles.includes("HR_ADMIN") ||
+    userRoles.includes("ADMIN")
   );
+
+  useEffect(() => {
+    if (user && !isAdmin) {
+      router.replace("/dashboard");
+    }
+  }, [user, isAdmin, router]);
 
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<"FORMS" | "CYCLES" | "GRADES">("FORMS");

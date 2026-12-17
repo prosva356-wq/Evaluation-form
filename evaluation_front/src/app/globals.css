@@ -2,6 +2,34 @@
 
 @custom-variant dark (&:is(.dark *));
 
+html {
+  color-scheme: light;
+}
+
+html.dark {
+  color-scheme: dark;
+}
+
+select {
+  color-scheme: dark;
+}
+
+select option {
+  background: #0b1220;
+  color: #f1f5f9;
+}
+
+select option:checked,
+select option:hover {
+  background: #1e293b;
+  color: #ffffff;
+}
+
+select option[value=""] {
+  background: #0b1220;
+  color: #94a3b8;
+}
+
 @theme {
   --color-background: var(--background);
   --color-foreground: var(--foreground);

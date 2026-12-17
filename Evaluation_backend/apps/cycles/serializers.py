@@ -29,10 +29,12 @@ class CycleScopeSerializer(serializers.ModelSerializer):
 
 class CycleFormSerializer(serializers.ModelSerializer):
     form_name = serializers.CharField(source='form.name', read_only=True)
+    form_code = serializers.CharField(source='form.code', read_only=True)
+    form_status = serializers.CharField(source='form.status', read_only=True)
 
     class Meta:
         model = CycleForm
-        fields = ['id', 'cycle_id', 'form_id', 'form_name', 'relationship_type', 'weight_in_final']
+        fields = ['id', 'cycle_id', 'form_id', 'form_name', 'form_code', 'form_status', 'relationship_type', 'weight_in_final']
 
 class EvaluationCycleSerializer(serializers.ModelSerializer):
     type_name = serializers.CharField(source='evaluation_type.name', read_only=True)
@@ -86,6 +88,7 @@ class EvaluationCycleSerializer(serializers.ModelSerializer):
 class CreateEvaluationCycleSerializer(serializers.ModelSerializer):
     evaluation_type_id = serializers.IntegerField(write_only=True, required=False)
     period_id = serializers.IntegerField(write_only=True, required=False, allow_null=True)
+    form_id = serializers.IntegerField(write_only=True, required=False, allow_null=True)
     self_review_deadline = serializers.DateField(required=False, allow_null=True)
     evaluator_deadline = serializers.DateField(required=False, allow_null=True)
     calibration_deadline = serializers.DateField(required=False, allow_null=True)
@@ -100,6 +103,7 @@ class CreateEvaluationCycleSerializer(serializers.ModelSerializer):
             'description',
             'evaluation_type',
             'evaluation_type_id',
+            'form_id',
             'period',
             'period_id',
             'start_date',
@@ -136,13 +140,17 @@ class CreateEvaluationCycleSerializer(serializers.ModelSerializer):
         return super().to_internal_value(mutable_data)
 
     def validate(self, attrs):
+        if attrs.get('form_id'):
+            from apps.forms.models import EvaluationForm
+            if not EvaluationForm.objects.filter(pk=attrs['form_id']).exists():
+                raise serializers.ValidationError({'form_id': 'Evaluation form not found.'})
         if 'evaluation_type_id' in attrs:
             type_id = attrs.pop('evaluation_type_id')
             try:
                 attrs['evaluation_type'] = EvaluationType.objects.get(pk=type_id)
             except EvaluationType.DoesNotExist:
                 raise serializers.ValidationError({'evaluation_type_id': 'Evaluation type not found.'})
-        elif 'evaluation_type' not in attrs:
+        elif 'evaluation_type' not in attrs and not self.instance:
             first_type = EvaluationType.objects.first()
             if first_type:
                 attrs['evaluation_type'] = first_type
@@ -164,3 +172,33 @@ class CreateEvaluationCycleSerializer(serializers.ModelSerializer):
                 raise serializers.ValidationError({'end_date': 'End date must be greater than or equal to start date.'})
 
         return attrs
+
+    def create(self, validated_data):
+        form_id = validated_data.pop('form_id', None)
+        cycle = super().create(validated_data)
+        if form_id:
+            from apps.forms.models import EvaluationForm
+            form = EvaluationForm.objects.filter(pk=form_id).first()
+            if not form:
+                raise serializers.ValidationError({'form_id': 'Evaluation form not found.'})
+            CycleForm.objects.update_or_create(
+                cycle=cycle,
+                relationship_type=RelationshipType.PEER,
+                defaults={'form': form, 'weight_in_final': 100},
+            )
+        return cycle
+
+    def update(self, instance, validated_data):
+        form_id = validated_data.pop('form_id', None)
+        cycle = super().update(instance, validated_data)
+        if form_id:
+            from apps.forms.models import EvaluationForm
+            form = EvaluationForm.objects.filter(pk=form_id).first()
+            if not form:
+                raise serializers.ValidationError({'form_id': 'Evaluation form not found.'})
+            CycleForm.objects.update_or_create(
+                cycle=cycle,
+                relationship_type=RelationshipType.PEER,
+                defaults={'form': form, 'weight_in_final': 100},
+            )
+        return cycle

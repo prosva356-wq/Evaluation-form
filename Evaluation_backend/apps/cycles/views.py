@@ -1,6 +1,6 @@
 from django.db.models import Count
 from django.utils import timezone
-from rest_framework import generics, status
+from rest_framework import generics, serializers, status
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
@@ -23,7 +23,11 @@ from .serializers import (
 )
 from apps.evaluations.services.oracle_procs import OracleEvaluationProcs
 from apps.evaluations.models import EvaluationAssignment
+from apps.evaluations.models import Evaluation, EvaluationStatus
 from apps.results.models import EvaluationResult
+from apps.accounts.models import User
+from apps.cycles.models import CycleForm
+from django.db import transaction
 
 def is_admin(user):
     from apps.common.permissions import is_university_admin
@@ -65,7 +69,11 @@ class EvaluationCycleListCreateView(APIView):
         serializer.is_valid(raise_exception=True)
         cycle = serializer.save(created_by=request.user)
 
-        full_cycle = EvaluationCycle.objects.select_related('evaluation_type', 'period', 'created_by').get(pk=cycle.id)
+        full_cycle = EvaluationCycle.objects.select_related(
+            'evaluation_type', 'period', 'created_by'
+        ).prefetch_related('cycle_forms__form').get(pk=cycle.id)
+        full_cycle._assignments_count = EvaluationAssignment.objects.filter(cycle_id=cycle.id).count()
+        full_cycle._results_count = EvaluationResult.objects.filter(cycle_id=cycle.id).count()
         return Response(EvaluationCycleSerializer(full_cycle).data, status=status.HTTP_201_CREATED)
 
 class EvaluationCycleDetailView(APIView):
@@ -98,7 +106,11 @@ class EvaluationCycleDetailView(APIView):
         serializer.is_valid(raise_exception=True)
         serializer.save()
 
-        full_cycle = EvaluationCycle.objects.select_related('evaluation_type', 'period', 'created_by').get(pk=cycle.id)
+        full_cycle = EvaluationCycle.objects.select_related(
+            'evaluation_type', 'period', 'created_by'
+        ).prefetch_related('cycle_forms__form').get(pk=cycle.id)
+        full_cycle._assignments_count = EvaluationAssignment.objects.filter(cycle_id=cycle.id).count()
+        full_cycle._results_count = EvaluationResult.objects.filter(cycle_id=cycle.id).count()
         return Response(EvaluationCycleSerializer(full_cycle).data)
 
     def delete(self, request, pk):
@@ -208,6 +220,64 @@ class CycleCloseView(APIView):
             "message": f"Cycle {cycle.name} has been closed/archived successfully.",
             "cycle_status": cycle.status
         })
+
+class CycleAssignmentCreateView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, pk):
+        if not is_admin(request.user):
+            raise PermissionDenied("Only administrators can create cycle assignments")
+
+        try:
+            cycle = EvaluationCycle.objects.get(pk=pk)
+        except EvaluationCycle.DoesNotExist:
+            raise NotFound("Cycle not found")
+
+        evaluator_id = request.data.get('evaluator_id')
+        evaluatee_id = request.data.get('evaluatee_id')
+        relationship_type = request.data.get('relationship_type') or 'PEER'
+        form_id = request.data.get('form_id')
+
+        bound_forms = CycleForm.objects.filter(cycle=cycle).select_related('form')
+        if form_id:
+            bound = bound_forms.filter(form_id=form_id).first()
+        else:
+            bound = bound_forms.first()
+        if not bound:
+            raise serializers.ValidationError({"form_id": "This cycle has no attached form."})
+
+        try:
+            evaluator = User.objects.get(pk=evaluator_id)
+            evaluatee = User.objects.get(pk=evaluatee_id)
+        except (User.DoesNotExist, TypeError, ValueError):
+            raise NotFound("Evaluator or evaluatee not found")
+
+        due_date = cycle.evaluator_deadline or cycle.end_date
+        with transaction.atomic():
+            assignment, created = EvaluationAssignment.objects.get_or_create(
+                cycle=cycle,
+                form=bound.form,
+                evaluator=evaluator,
+                evaluatee=evaluatee,
+                relationship_type=relationship_type,
+                defaults={
+                    'assigned_by': request.user,
+                    'assignment_source': 'MANUAL',
+                    'due_date': due_date,
+                },
+            )
+            if not hasattr(assignment, 'evaluation'):
+                Evaluation.objects.create(
+                    assignment=assignment,
+                    status=EvaluationStatus.DRAFT,
+                )
+
+        return Response({
+            "success": True,
+            "created": created,
+            "assignment_id": assignment.id,
+            "assignments_count": EvaluationAssignment.objects.filter(cycle=cycle).count(),
+        }, status=status.HTTP_201_CREATED if created else status.HTTP_200_OK)
 
 class AcademicPeriodListView(generics.ListAPIView):
     permission_classes = [IsAuthenticated]

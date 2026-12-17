@@ -5,7 +5,7 @@ from django.core.management.base import BaseCommand
 from django.utils import timezone
 from apps.accounts.models import User, Role, UserRole
 from apps.organization.models import OrgUnit, Position
-from apps.cycles.models import EvaluationType, EvaluationCycle, RelationshipType, AcademicPeriod
+from apps.cycles.models import EvaluationType, EvaluationCycle, RelationshipType, AcademicPeriod, CycleForm
 from apps.forms.models import (
     RatingScale, RatingScaleLevel, RatingBand, Competency,
     EvaluationForm, FormSection, FormQuestion, QuestionOption,
@@ -167,6 +167,14 @@ class Command(BaseCommand):
                 "created_by": admin_user,
                 "published_at": timezone.now(),
             }
+        )
+        CycleForm.objects.get_or_create(
+            cycle=cycle,
+            relationship_type=RelationshipType.PEER,
+            defaults={
+                "form": form,
+                "weight_in_final": Decimal("100.00"),
+            },
         )
 
         sec1, _ = FormSection.objects.get_or_create(
