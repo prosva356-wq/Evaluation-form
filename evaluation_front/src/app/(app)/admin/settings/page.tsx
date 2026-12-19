@@ -137,7 +137,7 @@ export default function SystemAdminSettingsPage() {
             <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
               System Administration & Core Settings
             </h1>
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-100 text-blue-700 dark:bg-blue-950/60 dark:text-blue-400">
+            <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-400">
               Oracle 23ai
             </span>
           </div>
@@ -209,7 +209,7 @@ export default function SystemAdminSettingsPage() {
       {/* Content */}
       {loading ? (
         <div className="py-20 text-center text-slate-400">
-          <Loader2 className="w-8 h-8 animate-spin mx-auto text-blue-600 mb-2" />
+          <Loader2 className="w-8 h-8 animate-spin mx-auto text-emerald-700 mb-2" />
           <p className="text-sm">Connecting to backend services...</p>
         </div>
       ) : activeTab === "HEALTH" ? (
@@ -218,7 +218,7 @@ export default function SystemAdminSettingsPage() {
           <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 space-y-4">
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
               <div className="flex items-center gap-2">
-                <Database className="w-5 h-5 text-blue-600" />
+                <Database className="w-5 h-5 text-emerald-700" />
                 <h3 className="font-bold text-slate-900 dark:text-white text-base">Oracle Database 23ai Free</h3>
               </div>
               <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-green-100 text-green-700 dark:bg-green-950/60 dark:text-green-400 flex items-center gap-1">
@@ -242,7 +242,7 @@ export default function SystemAdminSettingsPage() {
               </div>
               <div className="flex items-center justify-between py-1.5 border-b border-slate-50 dark:border-slate-800/50">
                 <span className="text-slate-500">Client Driver Mode</span>
-                <span className="font-bold text-blue-600 dark:text-blue-400">Thin Mode (No Instant Client required)</span>
+                <span className="font-bold text-emerald-700 dark:text-emerald-400">Thin Mode (No Instant Client required)</span>
               </div>
             </div>
           </div>
@@ -251,7 +251,7 @@ export default function SystemAdminSettingsPage() {
           <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 space-y-4">
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
               <div className="flex items-center gap-2">
-                <Terminal className="w-5 h-5 text-indigo-600" />
+                <Terminal className="w-5 h-5 text-emerald-700" />
                 <h3 className="font-bold text-slate-900 dark:text-white text-base">PKG_EVALUATION Package</h3>
               </div>
               <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold flex items-center gap-1 ${
@@ -294,12 +294,12 @@ export default function SystemAdminSettingsPage() {
                   type="text"
                   value={editValues[s.setting_key] || ""}
                   onChange={(e) => setEditValues({ ...editValues, [s.setting_key]: e.target.value })}
-                  className="px-3 py-1.5 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl text-xs font-mono w-48 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="px-3 py-1.5 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl text-xs font-mono w-48 focus:outline-none focus:ring-2 focus:ring-emerald-700"
                 />
                 <button
                   onClick={() => handleSaveSetting(s.setting_key)}
                   disabled={savingKey === s.setting_key}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition-colors disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0F2E24] hover:bg-[#1E4D3D] text-white text-xs font-semibold transition-colors disabled:opacity-50"
                 >
                   {savingKey === s.setting_key ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
                   <span>Save</span>
@@ -326,7 +326,7 @@ export default function SystemAdminSettingsPage() {
                   <tr key={log.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-950/40 font-mono text-[11px]">
                     <td className="py-2.5 px-4 text-slate-500 font-sans">{log.created_at}</td>
                     <td className="py-2.5 px-4 font-bold text-slate-900 dark:text-white font-sans">{log.actor_name || log.actor_username || "System"}</td>
-                    <td className="py-2.5 px-4 text-blue-600 dark:text-blue-400 font-bold">{log.action}</td>
+                    <td className="py-2.5 px-4 text-emerald-700 dark:text-emerald-400 font-bold">{log.action}</td>
                     <td className="py-2.5 px-4 text-slate-600 dark:text-slate-300">{log.entity_type} #{log.entity_id}</td>
                     <td className="py-2.5 px-4 text-slate-400">{log.ip_address || "127.0.0.1"}</td>
                   </tr>
@@ -344,7 +344,7 @@ export default function SystemAdminSettingsPage() {
                 <p className="text-slate-500">{n.message}</p>
                 <span className="text-[10px] text-slate-400">Channel: {n.channel} • {n.created_at}</span>
               </div>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-50 text-blue-700 dark:bg-blue-950/50 dark:text-blue-400">
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-400">
                 {n.status}
               </span>
             </div>

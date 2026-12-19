@@ -308,7 +308,7 @@ export default function AdminUsersPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-5">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100 flex items-center gap-2.5">
-            <UserCog className="h-7 w-7 text-indigo-600 dark:text-indigo-400" />
+            <UserCog className="h-7 w-7 text-emerald-700 dark:text-emerald-400" />
             {t("User Management", "ការគ្រប់គ្រងអ្នកប្រើប្រាស់")}
           </h1>
           <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
@@ -330,7 +330,7 @@ export default function AdminUsersPage() {
           </button>
           <button
             onClick={openCreateModal}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition-colors"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#0F2E24] hover:bg-[#1E4D3D] text-white text-sm font-semibold shadow-sm transition-colors"
           >
             <UserPlus className="w-4 h-4" />
             {t("Add User", "បន្ថែមអ្នកប្រើប្រាស់")}
@@ -345,7 +345,7 @@ export default function AdminUsersPage() {
             <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               {t("Total Users", "អ្នកប្រើប្រាស់សរុប")}
             </span>
-            <span className="p-2 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400">
+            <span className="p-2 rounded-lg bg-lime-50 dark:bg-lime-950/60 text-emerald-700 dark:text-emerald-400">
               <Users className="w-4 h-4" />
             </span>
           </div>
@@ -399,7 +399,7 @@ export default function AdminUsersPage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder={t("Search name, username, email, or employee code...", "ស្វែងរកឈ្មោះ អ៊ីមែល ឬលេខកូដបុគ្គលិក...")}
-              className="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none"
+              className="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700 outline-none"
             />
           </div>
 
@@ -446,7 +446,7 @@ export default function AdminUsersPage() {
               {isLoading ? (
                 <tr>
                   <td colSpan={5} className="py-12 text-center text-slate-500 dark:text-slate-400">
-                    <Loader2 className="w-6 h-6 animate-spin mx-auto mb-2 text-indigo-600" />
+                    <Loader2 className="w-6 h-6 animate-spin mx-auto mb-2 text-emerald-700" />
                     {t("Loading users...", "កំពុងផ្ទុកបញ្ជីអ្នកប្រើប្រាស់...")}
                   </td>
                 </tr>
@@ -498,7 +498,7 @@ export default function AdminUsersPage() {
                       <td className="py-3.5 px-4">
                         <div className="flex flex-wrap gap-1 max-w-[220px]">
                           {u.is_superuser && (
-                            <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700 ring-1 ring-indigo-600/20 dark:bg-indigo-950/70 dark:text-indigo-300">
+                            <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-lime-50 text-lime-900 ring-1 ring-emerald-600/20 dark:bg-lime-950/70 dark:text-lime-200">
                               SUPERUSER
                             </span>
                           )}
@@ -813,7 +813,7 @@ export default function AdminUsersPage() {
                         key={r.id}
                         className={`flex items-center gap-2 px-3 py-2 rounded-lg border text-xs font-medium cursor-pointer transition-colors ${
                           checked
-                            ? "border-indigo-500 bg-indigo-50/70 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300"
+                            ? "border-emerald-500 bg-lime-50/70 text-lime-900 dark:bg-lime-950/60 dark:text-lime-200"
                             : "border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300"
                         }`}
                       >
@@ -821,7 +821,7 @@ export default function AdminUsersPage() {
                           type="checkbox"
                           checked={checked}
                           onChange={() => toggleRole(r.code)}
-                          className="rounded text-indigo-600"
+                          className="rounded text-emerald-700"
                         />
                         <span className="truncate">{r.code}</span>
                       </label>
@@ -847,7 +847,7 @@ export default function AdminUsersPage() {
                     Staff Access
                   </label>
                   {currentUser?.is_superuser && (
-                    <label className="flex items-center gap-2 text-xs font-medium text-indigo-700 dark:text-indigo-300 cursor-pointer">
+                    <label className="flex items-center gap-2 text-xs font-medium text-lime-900 dark:text-lime-200 cursor-pointer">
                       <input
                         type="checkbox"
                         checked={form.is_superuser}
@@ -870,7 +870,7 @@ export default function AdminUsersPage() {
                 <button
                   type="submit"
                   disabled={saveMutation.isPending}
-                  className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm disabled:opacity-50"
+                  className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-[#0F2E24] hover:bg-[#1E4D3D] text-white text-sm font-semibold shadow-sm disabled:opacity-50"
                 >
                   {saveMutation.isPending && <Loader2 className="w-4 h-4 animate-spin" />}
                   {editingUser ? t("Save Changes", "រក្សាទុកការកែប្រែ") : t("Create User", "បង្កើតអ្នកប្រើប្រាស់")}

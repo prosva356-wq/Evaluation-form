@@ -1,8 +1,14 @@
+from datetime import date
+from unittest.mock import patch
+
 from django.test import TestCase
 from rest_framework.test import APIClient
 from rest_framework import status
-from apps.accounts.models import User
-from apps.cycles.models import EvaluationType, AcademicPeriod, EvaluationCycle
+from rest_framework.exceptions import ValidationError
+from apps.accounts.models import User, Role, UserRole
+from apps.audit.models import AuditLog
+from apps.cycles.models import EvaluationType, AcademicPeriod, EvaluationCycle, CycleScope
+from apps.cycles.serializers import CreateEvaluationCycleSerializer
 
 class EvaluationCycleAPITests(TestCase):
     def setUp(self):
@@ -123,6 +129,221 @@ class EvaluationCycleAPITests(TestCase):
         # Delete
         del_res = self.client.delete(f'/api/v1/cycles/{cycle_id}/')
         self.assertEqual(del_res.status_code, status.HTTP_200_OK)
+
+    def test_delete_cycle_with_assignments_is_rejected(self):
+        self.client.force_authenticate(user=self.admin)
+        cycle_res = self.client.post('/api/v1/cycles/', {
+            'code': 'TEST-CYCLE-DELETE-BLOCKED',
+            'name': 'Cycle with assignments',
+            'evaluation_type_id': self.eval_type.id if self.eval_type else 1,
+            'start_date': '2026-09-01',
+            'end_date': '2027-06-30',
+            'status': 'OPEN',
+        }, format='json')
+        self.assertEqual(cycle_res.status_code, status.HTTP_201_CREATED)
+        cycle_id = cycle_res.data['id']
+
+        scenarios = (
+            (1, 0, 0, 'Cannot delete: cycle has assignments or results. Archive instead.'),
+            (0, 1, 0, 'Cannot delete: cycle has assignments or results. Archive instead.'),
+            (0, 0, 1, 'Cannot delete: cycle has submitted evaluations. Archive instead.'),
+        )
+        for assignment_count, result_count, submission_count, detail in scenarios:
+            with patch('apps.cycles.views.EvaluationAssignment.objects.filter') as assignments, \
+                 patch('apps.cycles.views.EvaluationResult.objects.filter') as results, \
+                 patch('apps.cycles.views.Evaluation.objects.filter') as evaluations:
+                assignments.return_value.count.return_value = assignment_count
+                results.return_value.count.return_value = result_count
+                evaluations.return_value.count.return_value = submission_count
+                response = self.client.delete(f'/api/v1/cycles/{cycle_id}/')
+
+            self.assertEqual(response.status_code, status.HTTP_409_CONFLICT)
+            self.assertEqual(response.data['detail'], detail)
+        self.assertTrue(EvaluationCycle.objects.filter(pk=cycle_id).exists())
+
+    def test_delete_cycle_requires_draft_or_open_status(self):
+        self.client.force_authenticate(user=self.admin)
+        cycle_res = self.client.post('/api/v1/cycles/', {
+            'code': 'TEST-CYCLE-DELETE-PUBLISHED',
+            'name': 'Published cycle',
+            'evaluation_type_id': self.eval_type.id if self.eval_type else 1,
+            'start_date': '2026-09-01',
+            'end_date': '2027-06-30',
+            'status': 'PUBLISHED',
+        }, format='json')
+        self.assertEqual(cycle_res.status_code, status.HTTP_201_CREATED)
+        cycle_id = cycle_res.data['id']
+
+        response = self.client.delete(f'/api/v1/cycles/{cycle_id}/')
+
+        self.assertEqual(response.status_code, status.HTTP_409_CONFLICT)
+        self.assertTrue(EvaluationCycle.objects.filter(pk=cycle_id).exists())
+
+    def test_close_archives_cycle_without_deleting_it(self):
+        self.client.force_authenticate(user=self.admin)
+        cycle_res = self.client.post('/api/v1/cycles/', {
+            'code': 'TEST-CYCLE-ARCHIVED',
+            'name': 'Cycle to archive',
+            'evaluation_type_id': self.eval_type.id if self.eval_type else 1,
+            'start_date': '2026-09-01',
+            'end_date': '2027-06-30',
+            'status': 'OPEN',
+        }, format='json')
+        self.assertEqual(cycle_res.status_code, status.HTTP_201_CREATED)
+        cycle_id = cycle_res.data['id']
+
+        response = self.client.post(f'/api/v1/cycles/{cycle_id}/close/')
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data['cycle_status'], 'CLOSED')
+        self.assertTrue(EvaluationCycle.objects.filter(pk=cycle_id, status='CLOSED').exists())
+
+    def test_cycle_scope_removal_is_blocked_for_assigned_users(self):
+        self.client.force_authenticate(user=self.admin)
+        cycle = EvaluationCycle.objects.create(
+            code='TEST-CYCLE-SCOPE-BLOCKED',
+            name='Scoped cycle',
+            evaluation_type=self.eval_type,
+            start_date=date(2026, 9, 1),
+            end_date=date(2027, 6, 30),
+            status='OPEN',
+            created_by=self.admin,
+        )
+        scope = CycleScope.objects.create(cycle=cycle, include_sub_units=True)
+
+        for assignment_exists, submission_exists, result_exists in (
+            (True, False, False),
+            (False, True, False),
+            (False, False, True),
+        ):
+            with patch('apps.cycles.views._scope_user_ids', return_value=[self.regular_user.id]), \
+                 patch('apps.cycles.views.EvaluationAssignment.objects.filter') as assignments, \
+                 patch('apps.cycles.views.Evaluation.objects.filter') as evaluations, \
+                 patch('apps.cycles.views.EvaluationResult.objects.filter') as results:
+                assignments.return_value.filter.return_value.exists.return_value = assignment_exists
+                evaluations.return_value.filter.return_value.exists.return_value = submission_exists
+                results.return_value.exists.return_value = result_exists
+                response = self.client.delete(
+                    f'/api/v1/cycles/{cycle.id}/scopes/{scope.id}/'
+                )
+
+            self.assertEqual(response.status_code, status.HTTP_409_CONFLICT)
+        self.assertTrue(CycleScope.objects.filter(pk=scope.id).exists())
+        self.assertFalse(AuditLog.objects.filter(
+            action='DELETE_CYCLE_SCOPE',
+            entity_id=scope.id,
+        ).exists())
+
+    def test_cycle_scope_removal_is_audited_when_unassigned(self):
+        self.client.force_authenticate(user=self.admin)
+        cycle = EvaluationCycle.objects.create(
+            code='TEST-CYCLE-SCOPE-REMOVED',
+            name='Empty scoped cycle',
+            evaluation_type=self.eval_type,
+            start_date=date(2026, 9, 1),
+            end_date=date(2027, 6, 30),
+            status='DRAFT',
+            created_by=self.admin,
+        )
+        scope = CycleScope.objects.create(cycle=cycle, include_sub_units=True)
+
+        with patch('apps.cycles.views._scope_user_ids', return_value=[]), \
+             patch('apps.cycles.views.EvaluationAssignment.objects.filter') as assignments, \
+             patch('apps.cycles.views.Evaluation.objects.filter') as evaluations, \
+             patch('apps.cycles.views.EvaluationResult.objects.filter') as results:
+            assignments.return_value.filter.return_value.exists.return_value = False
+            evaluations.return_value.filter.return_value.exists.return_value = False
+            results.return_value.exists.return_value = False
+            response = self.client.delete(
+                f'/api/v1/cycles/{cycle.id}/scopes/{scope.id}/'
+            )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertFalse(CycleScope.objects.filter(pk=scope.id).exists())
+        self.assertTrue(AuditLog.objects.filter(
+            action='DELETE_CYCLE_SCOPE',
+            entity_id=scope.id,
+        ).exists())
+
+    def test_cycle_date_validation_rejects_late_evaluator_deadline(self):
+        cycle = EvaluationCycle(
+            start_date=date(2026, 1, 1),
+            end_date=date(2026, 1, 7),
+        )
+        serializer = CreateEvaluationCycleSerializer(instance=cycle)
+
+        with self.assertRaises(ValidationError) as error:
+            serializer.validate({'evaluator_deadline': date(2026, 12, 1)})
+
+        self.assertIn('evaluator_deadline', error.exception.detail)
+
+    def test_cycle_date_validation_rejects_end_before_start(self):
+        cycle = EvaluationCycle(
+            start_date=date(2026, 9, 1),
+            end_date=date(2027, 6, 30),
+        )
+        serializer = CreateEvaluationCycleSerializer(instance=cycle)
+
+        with self.assertRaises(ValidationError) as error:
+            serializer.validate({'end_date': date(2026, 8, 31)})
+
+        self.assertIn('end_date', error.exception.detail)
+
+    def test_cycle_date_validation_requires_ordered_deadlines(self):
+        cycle = EvaluationCycle(
+            start_date=date(2026, 9, 1),
+            end_date=date(2027, 6, 30),
+        )
+        serializer = CreateEvaluationCycleSerializer(instance=cycle)
+        validated = serializer.validate({
+            'self_review_deadline': date(2026, 11, 15),
+            'evaluator_deadline': date(2026, 12, 1),
+            'calibration_deadline': date(2026, 12, 15),
+            'result_release_date': date(2027, 1, 5),
+        })
+        self.assertEqual(validated['result_release_date'], date(2027, 1, 5))
+
+        with self.assertRaises(ValidationError) as error:
+            serializer.validate({
+                'evaluator_deadline': date(2026, 12, 1),
+                'calibration_deadline': date(2026, 11, 30),
+            })
+        self.assertIn('calibration_deadline', error.exception.detail)
+
+        with self.assertRaises(ValidationError) as error:
+            serializer.validate({
+                'evaluator_deadline': date(2026, 12, 1),
+                'result_release_date': date(2026, 11, 30),
+            })
+        self.assertIn('result_release_date', error.exception.detail)
+
+    def test_regular_user_cannot_delete_cycles_or_scopes(self):
+        self.client.force_authenticate(user=self.regular_user)
+
+        cycle_response = self.client.delete('/api/v1/cycles/999999999/')
+        scope_response = self.client.delete('/api/v1/cycles/999999999/scopes/999999999/')
+
+        self.assertEqual(cycle_response.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertEqual(scope_response.status_code, status.HTTP_403_FORBIDDEN)
+
+    def test_manager_cannot_delete_cycles_or_scopes(self):
+        manager = User.objects.create_user(
+            username='manager_cycles_delete_tester',
+            email='manager_cycles_delete_tester@example.com',
+            password='Password123!',
+        )
+        manager_role, _ = Role.objects.get_or_create(
+            code='MANAGER',
+            defaults={'name': 'Manager'},
+        )
+        UserRole.objects.create(user=manager, role=manager_role)
+        self.client.force_authenticate(user=manager)
+
+        cycle_response = self.client.delete('/api/v1/cycles/999999999/')
+        scope_response = self.client.delete('/api/v1/cycles/999999999/scopes/999999999/')
+
+        self.assertEqual(cycle_response.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertEqual(scope_response.status_code, status.HTTP_403_FORBIDDEN)
 
     def test_permission_denied_for_regular_user(self):
         self.client.force_authenticate(user=self.regular_user)

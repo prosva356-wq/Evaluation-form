@@ -1,7 +1,9 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import {
   Bell,
   Sun,
@@ -20,9 +22,11 @@ import {
   LayoutDashboard,
   Users,
   RotateCw,
+  Search,
 } from "lucide-react";
 import { useAuth, useTheme, useLanguage } from "@/app/providers";
 import { UserAvatar } from "@/components/ui/avatar";
+import { getUserDisplayName, getUserRoleLabel, hasAdministrativeRole } from "@/lib/auth";
 
 interface TopbarProps {
   onMobileMenuToggle?: () => void;
@@ -39,6 +43,7 @@ interface InAppNotification {
 
 export function Topbar({ onMobileMenuToggle }: TopbarProps) {
   const router = useRouter();
+  const pathname = usePathname();
   const { user, setUser } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const { locale, toggleLanguage, t } = useLanguage();
@@ -46,6 +51,7 @@ export function Topbar({ onMobileMenuToggle }: TopbarProps) {
   const [adminDropdownOpen, setAdminDropdownOpen] = useState(false);
   const [notifDropdownOpen, setNotifDropdownOpen] = useState(false);
   const [avatarTimestamp, setAvatarTimestamp] = useState<number>(0);
+  const displayName = getUserDisplayName(user);
 
   useEffect(() => {
     const onAvatarUpdated = () => setAvatarTimestamp(Date.now());
@@ -53,24 +59,8 @@ export function Topbar({ onMobileMenuToggle }: TopbarProps) {
     return () => window.removeEventListener("avatar-updated", onAvatarUpdated);
   }, []);
 
-  const userRoles = user?.roles || [];
-  const isAdminUser = Boolean(
-    user?.is_superuser ||
-      user?.is_staff ||
-      userRoles.includes("ADMIN") ||
-      userRoles.includes("SUPER_ADMIN") ||
-      userRoles.includes("HR_ADMIN")
-  );
-  const roleLabel =
-    user?.is_superuser ||
-    user?.is_staff ||
-    userRoles.includes("ADMIN") ||
-    userRoles.includes("SUPER_ADMIN") ||
-    userRoles.includes("HR_ADMIN")
-      ? t("Admin", "អ្នកគ្រប់គ្រង")
-      : user?.user_type === "TEACHER" || userRoles.includes("TEACHER")
-      ? t("Teacher", "គ្រូបង្រៀន")
-      : t("Student", "សិស្សនិស្សិត");
+  const isAdminUser = hasAdministrativeRole(user);
+  const roleLabel = getUserRoleLabel(user, locale);
 
   const [notifications, setNotifications] = useState<InAppNotification[]>([]);
   const [unreadCount, setUnreadCount] = useState<number>(0);
@@ -133,10 +123,16 @@ export function Topbar({ onMobileMenuToggle }: TopbarProps) {
     }
   };
 
+  const breadcrumb = pathname
+    .split("/")
+    .filter(Boolean)
+    .map((segment) => segment.replace(/-/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase()))
+    .join(" / ");
+
   return (
-    <header className="h-16 px-6 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 sticky top-0 z-20 flex items-center justify-between transition-colors">
-      {/* Left: Mobile Toggle & Page Title */}
-      <div className="flex items-center gap-4">
+    <header className="h-[72px] px-5 lg:px-7 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 sticky top-0 z-20 flex items-center gap-5 transition-colors">
+      {/* Left: Mobile Toggle & Breadcrumb */}
+      <div className="flex items-center gap-3 min-w-fit">
         {onMobileMenuToggle && (
           <button
             onClick={onMobileMenuToggle}
@@ -145,32 +141,39 @@ export function Topbar({ onMobileMenuToggle }: TopbarProps) {
             <Menu className="w-5 h-5" />
           </button>
         )}
-        <div>
-          <h1 className="font-semibold text-slate-900 dark:text-white text-base">
-            Annual Performance & 360° Review
-          </h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">
-            Academic Year 2026-2027 • Free Edition
+        <div className="hidden md:block">
+          <p className="text-sm font-semibold text-slate-900 dark:text-white">
+            {breadcrumb || "Dashboard"}
           </p>
         </div>
       </div>
 
+      <div className="relative hidden md:block flex-1 max-w-xl">
+        <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+        <input
+          type="search"
+          aria-label="Search"
+          placeholder={t("Search evaluations, people, cycles...", "ស្វែងរកការវាយតម្លៃ អ្នកប្រើ ឬវដ្ត...")}
+          className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-[#F8FAF9] dark:bg-slate-800 py-2.5 pl-10 pr-4 text-sm text-slate-800 dark:text-white placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15"
+        />
+      </div>
+
       {/* Right Controls */}
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2.5 ml-auto">
         {/* Language Switcher */}
         <button
           onClick={toggleLanguage}
-          className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+          className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
           title={locale === "en" ? "ប្តូរទៅភាសាខ្មែរ" : "Switch to English"}
         >
-          <Globe className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
+          <Globe className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
           <span className="font-medium">{locale === "en" ? "English" : "ភាសាខ្មែរ"}</span>
         </button>
 
         {/* Dark Mode Toggle */}
         <button
           onClick={toggleTheme}
-          className="p-2 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+          className="hidden sm:block p-2 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
           title={theme === "light" ? "Switch to Dark Mode" : "Switch to Light Mode"}
         >
           {theme === "light" ? <Moon className="w-4 h-4 text-slate-700" /> : <Sun className="w-4 h-4 text-amber-400" />}
@@ -185,7 +188,7 @@ export function Topbar({ onMobileMenuToggle }: TopbarProps) {
           >
             <Bell className="w-4 h-4" />
             {unreadCount > 0 && (
-              <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-blue-600 text-[10px] font-bold text-white flex items-center justify-center">
+              <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-emerald-600 text-[10px] font-bold text-white flex items-center justify-center">
                 {unreadCount > 9 ? "9+" : unreadCount}
               </span>
             )}
@@ -197,7 +200,7 @@ export function Topbar({ onMobileMenuToggle }: TopbarProps) {
                 <div className="flex items-center gap-2">
                   <span className="font-semibold text-sm text-slate-900 dark:text-white">Notifications</span>
                   {unreadCount > 0 && (
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 dark:bg-blue-950 text-blue-600 dark:text-blue-400">
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300">
                       {unreadCount} unread
                     </span>
                   )}
@@ -205,7 +208,7 @@ export function Topbar({ onMobileMenuToggle }: TopbarProps) {
                 {unreadCount > 0 && (
                   <button
                     onClick={handleMarkAllRead}
-                    className="text-xs text-blue-600 dark:text-blue-400 hover:underline"
+                    className="text-xs text-emerald-700 dark:text-emerald-300 hover:underline"
                   >
                     Mark all read
                   </button>
@@ -215,7 +218,7 @@ export function Topbar({ onMobileMenuToggle }: TopbarProps) {
               <div className="py-2 max-h-80 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800">
                 {notifLoading && notifications.length === 0 ? (
                   <div className="py-6 text-center text-xs text-slate-500 dark:text-slate-400">
-                    <Loader2 className="w-4 h-4 animate-spin mx-auto mb-1 text-blue-600" />
+                    <Loader2 className="w-4 h-4 animate-spin mx-auto mb-1 text-emerald-600" />
                     Loading notifications...
                   </div>
                 ) : notifications.length === 0 ? (
@@ -228,12 +231,12 @@ export function Topbar({ onMobileMenuToggle }: TopbarProps) {
                       key={notif.id}
                       onClick={() => handleNotificationClick(notif)}
                       className={`py-2.5 px-2 rounded-xl flex items-start gap-3 cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800/70 transition-colors ${
-                        notif.status !== "READ" ? "bg-blue-50/50 dark:bg-blue-950/30" : ""
+                        notif.status !== "READ" ? "bg-emerald-50/70 dark:bg-emerald-950/30" : ""
                       }`}
                     >
                       <div className="shrink-0 mt-0.5">
                         {notif.status !== "READ" ? (
-                          <span className="w-2 h-2 rounded-full bg-blue-600 block mt-1" />
+                          <span className="w-2 h-2 rounded-full bg-emerald-600 block mt-1" />
                         ) : (
                           <CheckCircle2 className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500" />
                         )}
@@ -246,7 +249,7 @@ export function Topbar({ onMobileMenuToggle }: TopbarProps) {
                           {notif.message}
                         </p>
                         {notif.link_url && (
-                          <span className="inline-flex items-center gap-1 text-[10px] text-blue-600 dark:text-blue-400 mt-1 font-medium">
+                          <span className="inline-flex items-center gap-1 text-[10px] text-emerald-700 dark:text-emerald-300 mt-1 font-medium">
                             <span>Open</span>
                             <ExternalLink className="w-2.5 h-2.5" />
                           </span>
@@ -262,10 +265,10 @@ export function Topbar({ onMobileMenuToggle }: TopbarProps) {
 
         {/* Admin Quick Dropdown */}
         {isAdminUser && (
-          <div className="relative">
+          <div className="relative hidden md:block">
             <button
               onClick={() => setAdminDropdownOpen(!adminDropdownOpen)}
-              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-slate-900 hover:bg-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700 text-white text-xs font-semibold shadow-xs transition-colors"
+              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#0F2E24] hover:bg-[#1E4D3D] dark:bg-slate-800 dark:hover:bg-slate-700 text-white text-xs font-semibold shadow-xs transition-colors"
             >
               <ShieldCheck className="w-3.5 h-3.5" />
               <span>{t("Admin", "អ្នកគ្រប់គ្រង")}</span>
@@ -281,7 +284,7 @@ export function Topbar({ onMobileMenuToggle }: TopbarProps) {
                   }}
                   className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
                 >
-                  <LayoutDashboard className="w-3.5 h-3.5 text-blue-600" />
+                  <LayoutDashboard className="w-3.5 h-3.5 text-emerald-700" />
                   <span>{t("Go to Dashboard", "ទៅកាន់ផ្ទាំងគ្រប់គ្រង")}</span>
                 </button>
                 <button
@@ -327,15 +330,15 @@ export function Topbar({ onMobileMenuToggle }: TopbarProps) {
           >
             <UserAvatar
               userId={user?.id}
-              name={user?.full_name || user?.username}
+              name={displayName}
               size={32}
               timestamp={avatarTimestamp}
             />
             <div className="hidden sm:flex flex-col items-start text-left leading-tight">
               <span className="text-xs font-semibold text-slate-800 dark:text-slate-200 max-w-[120px] truncate">
-                {user?.full_name || user?.username || "Account"}
+                {displayName}
               </span>
-              <span className="text-[10px] font-semibold text-blue-600 dark:text-blue-400">
+              <span className="text-[10px] font-semibold text-emerald-700 dark:text-emerald-400">
                 {roleLabel}
               </span>
             </div>
@@ -344,31 +347,22 @@ export function Topbar({ onMobileMenuToggle }: TopbarProps) {
           {userDropdownOpen && (
             <div className="absolute right-0 mt-2 w-56 bg-white dark:bg-slate-900 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-800 p-2 z-50">
               <div className="px-3 py-2 border-b border-slate-200 dark:border-slate-800">
-                <p className="text-sm font-semibold text-slate-900 dark:text-white truncate">{user?.full_name || user?.username}</p>
+                <p className="text-sm font-semibold text-slate-900 dark:text-white truncate">{displayName}</p>
                 <p className="text-xs text-slate-500 dark:text-slate-400 truncate">{user?.email}</p>
-                <div className="mt-1 flex flex-wrap gap-1">
-                  {user?.roles?.map((r) => (
-                    <span
-                      key={r}
-                      className="px-1.5 py-0.5 bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300 rounded text-[10px] font-medium"
-                    >
-                      {r}
-                    </span>
-                  ))}
-                </div>
+                <span className="mt-1 inline-flex px-1.5 py-0.5 bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 rounded text-[10px] font-medium">
+                  {roleLabel}
+                </span>
               </div>
 
               <div className="py-1">
-                <button
-                  onClick={() => {
-                    setUserDropdownOpen(false);
-                    router.push("/profile");
-                  }}
+                <Link
+                  href="/profile"
+                  onClick={() => setUserDropdownOpen(false)}
                   className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-left"
                 >
                   <User className="w-4 h-4 text-slate-400" />
                   My Profile
-                </button>
+                </Link>
                 <button
                   onClick={() => router.push("/settings")}
                   className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-left"

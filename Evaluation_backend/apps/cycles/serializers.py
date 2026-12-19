@@ -44,6 +44,7 @@ class EvaluationCycleSerializer(serializers.ModelSerializer):
     cycle_forms = CycleFormSerializer(many=True, read_only=True)
     assignments_count = serializers.SerializerMethodField()
     results_count = serializers.SerializerMethodField()
+    submissions_count = serializers.SerializerMethodField()
 
     class Meta:
         model = EvaluationCycle
@@ -72,6 +73,7 @@ class EvaluationCycleSerializer(serializers.ModelSerializer):
             'cycle_forms',
             'assignments_count',
             'results_count',
+            'submissions_count',
         ]
 
     def get_created_by_name(self, obj):
@@ -84,6 +86,9 @@ class EvaluationCycleSerializer(serializers.ModelSerializer):
 
     def get_results_count(self, obj):
         return getattr(obj, '_results_count', 0)
+
+    def get_submissions_count(self, obj):
+        return getattr(obj, '_submissions_count', 0)
 
 class CreateEvaluationCycleSerializer(serializers.ModelSerializer):
     evaluation_type_id = serializers.IntegerField(write_only=True, required=False)
@@ -167,9 +172,54 @@ class CreateEvaluationCycleSerializer(serializers.ModelSerializer):
             else:
                 attrs['period'] = None
 
-        if attrs.get('start_date') and attrs.get('end_date'):
-            if attrs['end_date'] < attrs['start_date']:
-                raise serializers.ValidationError({'end_date': 'End date must be greater than or equal to start date.'})
+        date_fields = (
+            'start_date',
+            'end_date',
+            'self_review_deadline',
+            'evaluator_deadline',
+            'calibration_deadline',
+            'result_release_date',
+        )
+        dates = {
+            field: attrs.get(field, getattr(self.instance, field, None) if self.instance else None)
+            for field in date_fields
+        }
+        errors = {}
+        start_date = dates['start_date']
+        end_date = dates['end_date']
+
+        if start_date and end_date and end_date < start_date:
+            errors['end_date'] = 'End date must be greater than or equal to start date.'
+
+        for field in date_fields[2:]:
+            value = dates[field]
+            if value and start_date and value < start_date:
+                errors[field] = 'Deadline cannot be earlier than the cycle start date.'
+
+        if dates['self_review_deadline'] and end_date and dates['self_review_deadline'] > end_date:
+            errors['self_review_deadline'] = 'Self-review deadline must be on or before the cycle end date.'
+
+        if dates['evaluator_deadline'] and end_date and dates['evaluator_deadline'] > end_date:
+            errors['evaluator_deadline'] = 'Evaluator deadline must be on or before the cycle end date.'
+
+        ordered_deadlines = [
+            ('self_review_deadline', 'Self-review deadline'),
+            ('evaluator_deadline', 'Evaluator deadline'),
+            ('calibration_deadline', 'Calibration deadline'),
+            ('result_release_date', 'Results release date'),
+        ]
+        previous_date = None
+        previous_label = None
+        for field, label in ordered_deadlines:
+            value = dates[field]
+            if value:
+                if previous_date and value < previous_date:
+                    errors[field] = f'{label} must be on or after the {previous_label.lower()}.'
+                previous_date = value
+                previous_label = label
+
+        if errors:
+            raise serializers.ValidationError(errors)
 
         return attrs
 

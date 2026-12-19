@@ -5,22 +5,33 @@ import Link from "next/link";
 import {
   ClipboardCheck,
   Calendar,
-  Search,
   ChevronLeft,
   ChevronRight,
   Loader2,
   CheckCircle2,
   Eye,
   ArrowUpRight,
+  ClipboardList,
+  Users,
+  FileSpreadsheet,
+  BarChart3,
+  Activity,
+  Award,
+  Plus,
+  RotateCw,
+  UserCheck,
+  SlidersHorizontal,
+  Send,
 } from "lucide-react";
 import {
   ResponsiveContainer,
-  BarChart,
-  Bar,
+  AreaChart,
+  Area,
   XAxis,
   Tooltip,
+  PieChart,
+  Pie,
   Cell,
-  LabelList,
 } from "recharts";
 import { useAuth, useLanguage } from "@/app/providers";
 
@@ -63,10 +74,10 @@ export default function DashboardPage() {
   const userName = user?.full_name || user?.username || (locale === "km" ? "សហការី" : "Colleague");
 
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [assignments, setAssignments] = useState<AssignmentItem[]>([]);
   const [cycles, setCycles] = useState<CycleItem[]>([]);
   const [resultsList, setResultsList] = useState<ResultItem[]>([]);
-  const [searchQuery, setSearchQuery] = useState("");
   const [statusTab, setStatusTab] = useState<"ALL" | "PENDING" | "DRAFT" | "COMPLETED">("ALL");
   const [chartRange, setChartRange] = useState<"7D" | "30D" | "ALL">("ALL");
   const [pendingPage, setPendingPage] = useState<number>(1);
@@ -74,12 +85,16 @@ export default function DashboardPage() {
 
   useEffect(() => {
     const fetchDashboardData = async () => {
+      setLoadError(null);
       try {
         const [aRes, cRes, rRes] = await Promise.all([
           fetch("/api/proxy/v1/evaluations/my/"),
           fetch("/api/proxy/v1/cycles/"),
           fetch("/api/proxy/v1/results/my/"),
         ]);
+        if (!aRes.ok || !cRes.ok || !rRes.ok) {
+          throw new Error("One or more dashboard services returned an error.");
+        }
 
         if (aRes.ok) {
           const aData = await aRes.json();
@@ -95,8 +110,9 @@ export default function DashboardPage() {
           const rData = await rRes.json();
           setResultsList(Array.isArray(rData) ? rData : []);
         }
+        setLoadError(null);
       } catch {
-        // Fallback gracefully
+        setLoadError("We couldn't load the dashboard data.");
       } finally {
         setLoading(false);
       }
@@ -140,6 +156,17 @@ export default function DashboardPage() {
   });
 
   const latestResult = resultsList.length > 0 ? resultsList[0] : null;
+  const overdueAssignments = pendingAssignments.filter((assignment) => {
+    if (!assignment.due_date) return false;
+    const dueDate = new Date(assignment.due_date);
+    return !Number.isNaN(dueDate.getTime()) && dueDate < new Date();
+  });
+  const calibrationResults = resultsList.filter(
+    (result) => result.status === "CALIBRATED" || result.status === "APPROVED"
+  );
+  const publishedResults = resultsList.filter(
+    (result) => result.status === "PUBLISHED" || Boolean(result.published_at)
+  );
 
   // Chart data: group assignments by cycle or form (filtered by chartRange if created_at exists)
   const nowMs = Date.now();
@@ -152,7 +179,10 @@ export default function DashboardPage() {
 
   const chartMap = new Map<string, number>();
   rangeAssignments.forEach((a) => {
-    const label = (a.form_name || a.cycle_name || "Cycle").slice(0, 14);
+    const rawLabel = (a.form_name || a.cycle_name || "Cycle").trim();
+    const label = /^h+i+$/i.test(rawLabel) || /^(.)\1{3,}$/i.test(rawLabel)
+      ? "Cycle"
+      : rawLabel.slice(0, 14);
     chartMap.set(label, (chartMap.get(label) || 0) + 1);
   });
 
@@ -164,16 +194,8 @@ export default function DashboardPage() {
           { name: t("Completed", "បានបញ្ចប់"), count: completedAssignments.length },
         ];
 
-  const maxChartVal = Math.max(...chartData.map((d) => d.count), 0);
-
   // Table filtering
   const filteredAssignments = assignments.filter((a) => {
-    const matchesSearch =
-      a.evaluatee_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      a.cycle_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      (a.form_name && a.form_name.toLowerCase().includes(searchQuery.toLowerCase())) ||
-      (a.evaluatee_department && a.evaluatee_department.toLowerCase().includes(searchQuery.toLowerCase()));
-    if (!matchesSearch) return false;
     if (statusTab === "PENDING") return !isCompletedItem(a);
     if (statusTab === "DRAFT") return !isCompletedItem(a) && a.evaluation_status === "DRAFT";
     if (statusTab === "COMPLETED") return isCompletedItem(a);
@@ -212,96 +234,78 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-6 pb-12 font-sans max-w-7xl mx-auto">
-      {/* Top Search & Primary Action Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="relative flex-1 max-w-xl">
-          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => {
-              setSearchQuery(e.target.value);
-              setPendingPage(1);
-            }}
-            placeholder={t("Search evaluations, forms, cycles...", "ស្វែងរកការវាយតម្លៃ ទម្រង់ ឬវដ្ត...")}
-            className="w-full pl-10 pr-4 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-sm text-slate-900 dark:text-white placeholder-slate-400 shadow-xs focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-red-500 transition-all"
-          />
+      {loadError && (
+        <div role="alert" className="flex flex-col gap-3 rounded-2xl border border-rose-200 bg-rose-50 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="font-semibold text-rose-900">Dashboard data unavailable</p>
+            <p className="text-sm text-rose-700">{loadError}</p>
+          </div>
+          <button type="button" onClick={() => window.location.reload()} className="rounded-xl bg-rose-700 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-800">
+            Retry
+          </button>
         </div>
+      )}
+      <header>
+        <h1 className="text-2xl font-bold tracking-tight text-slate-950">{t("Dashboard", "ផ្ទាំងគ្រប់គ្រង")}</h1>
+        <p className="mt-1 text-sm text-slate-500">
+          {t("Welcome back", "សូមស្វាគមន៍")}, {userName}. {t("Here is your evaluation overview.", "នេះជាទិដ្ឋភាពទូទៅនៃការវាយតម្លៃរបស់អ្នក។")}
+        </p>
+      </header>
 
-        <div className="flex items-center gap-2.5 shrink-0">
-          {isAdminUser || isTeacherUser ? (
-            <Link
-              href="/admin/forms"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-red-600 hover:bg-red-700 text-white font-semibold text-sm shadow-sm transition-colors"
-            >
-              <span>+ {t("New Form", "បង្កើតទម្រង់")}</span>
+      <section aria-labelledby="quick-actions-title" className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs">
+        <h2 id="quick-actions-title" className="mb-3 text-sm font-bold text-slate-900">{t("Quick Actions", "សកម្មភាពរហ័ស")}</h2>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+          {[
+            { label: t("New Form", "ទម្រង់ថ្មី"), href: "/admin/forms", icon: Plus, color: "bg-lime-100 text-lime-700" },
+            { label: t("New Cycle", "វដ្តថ្មី"), href: "/admin/cycles", icon: RotateCw, color: "bg-emerald-100 text-emerald-700" },
+            { label: t("Assign Evaluations", "ចាត់តាំងការវាយតម្លៃ"), href: "/admin/cycles", icon: UserCheck, color: "bg-sky-100 text-sky-700" },
+            { label: t("Calibration Board", "ក្តារកែតម្រូវ"), href: "/admin/calibration", icon: SlidersHorizontal, color: "bg-violet-100 text-violet-700" },
+            { label: t("Publish Results", "ផ្សព្វផ្សាយលទ្ធផល"), href: "/admin/cycles", icon: Send, color: "bg-amber-100 text-amber-700" },
+            { label: t("View Reports", "មើលរបាយការណ៍"), href: "/reports", icon: BarChart3, color: "bg-rose-100 text-rose-700" },
+          ].map((action) => (
+            <Link key={`${action.href}-${action.label}`} href={action.href} className="group flex min-h-24 flex-col items-center justify-center gap-2 rounded-2xl text-center text-xs font-semibold text-slate-700 transition-all hover:-translate-y-0.5">
+              <span className={`flex h-12 w-12 items-center justify-center rounded-[18px] ${action.color}`}>
+                <action.icon className="h-5 w-5" />
+              </span>
+              <span className="max-w-28 leading-tight">{action.label}</span>
             </Link>
-          ) : (
-            <Link
-              href="/my-evaluations"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-red-600 hover:bg-red-700 text-white font-semibold text-sm shadow-sm transition-colors"
-            >
-              <ClipboardCheck className="w-4 h-4" />
-              <span>{t("My Evaluations", "ការវាយតម្លៃរបស់ខ្ញុំ")}</span>
-            </Link>
-          )}
+          ))}
         </div>
-      </div>
+      </section>
 
-      {/* Row 1: 4-Column Minimalist KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-1.5">
-          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-            {t("Pending review", "កំពុងរង់ចាំពិនិត្យ")}
-          </p>
-          <div className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white tabular-nums">
-            {loading ? "—" : pendingAssignments.length}
+      <section aria-label={t("Evaluation KPIs", "សូចនាករការវាយតម្លៃ")} className="space-y-4">
+        {[
+          [
+            { label: t("Pending Reviews", "ការវាយតម្លៃរង់ចាំ"), value: loading ? "—" : String(pendingAssignments.length), detail: pendingAssignments.length ? `${draftAssignments.length} ${t("in draft", "កំពុងព្រាង")}` : t("All caught up", "បានបញ្ចប់ទាំងអស់"), icon: ClipboardCheck, badge: "bg-amber-100 text-amber-700" },
+            { label: t("Completed Reviews", "ការវាយតម្លៃបានបញ្ចប់"), value: loading ? "—" : String(completedAssignments.length), detail: t("Submitted evaluations", "ការវាយតម្លៃបានដាក់ស្នើ"), icon: CheckCircle2, badge: "bg-emerald-100 text-emerald-700" },
+            { label: t("Active Cycles", "វដ្តកំពុងដំណើរការ"), value: loading ? "—" : String(activeCycles.length), detail: activeCycles[0]?.name || t("No active cycles", "គ្មានវដ្តកំពុងដំណើរការ"), icon: Activity, badge: "bg-lime-100 text-lime-700" },
+            { label: t("Performance Rating", "ចំណាត់ថ្នាក់"), value: loading ? "—" : latestResult?.final_grade ? `Grade ${latestResult.final_grade}` : "N/A", detail: latestResult?.final_score ? `${latestResult.final_score} pts` : t("Current published grade", "ចំណាត់ថ្នាក់ដែលផ្សព្វផ្សាយ"), icon: Award, badge: "bg-sky-100 text-sky-700" },
+          ],
+          [
+            { label: t("Overdue / Drafts", "ហួសកាលកំណត់ / ព្រាង"), value: loading ? "—" : String(overdueAssignments.length + draftAssignments.length), detail: `${overdueAssignments.length} ${t("overdue", "ហួសកាលកំណត់")}`, icon: Calendar, badge: "bg-orange-100 text-orange-700" },
+            { label: t("Submitted to Oracle", "បានដាក់ទៅ Oracle"), value: loading ? "—" : String(completedAssignments.length), detail: t("Oracle-backed submissions", "ការដាក់ស្នើតាម Oracle"), icon: Activity, badge: "bg-emerald-100 text-emerald-700" },
+            { label: t("Calibration Adjustments", "ការកែតម្រូវ"), value: loading ? "—" : String(calibrationResults.length), detail: t("Calibrated or approved results", "លទ្ធផលកែតម្រូវ ឬអនុម័ត"), icon: SlidersHorizontal, badge: "bg-violet-100 text-violet-700" },
+            { label: t("Published Results", "លទ្ធផលផ្សព្វផ្សាយ"), value: loading ? "—" : String(publishedResults.length), detail: t("Available to recipients", "អាចមើលដោយអ្នកទទួល"), icon: Send, badge: "bg-lime-100 text-lime-700" },
+          ],
+        ].map((row, rowIndex) => (
+          <div key={rowIndex} className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {row.map((kpi) => (
+              <div key={kpi.label} className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-xs font-medium text-slate-500">{kpi.label}</p>
+                    <div className="mt-2 text-3xl font-bold tracking-tight text-[#0F172A] tabular-nums">{kpi.value}</div>
+                  </div>
+                  <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${kpi.badge}`}>
+                    <kpi.icon className="h-5 w-5" />
+                  </div>
+                </div>
+                <p className="mt-2 break-words text-xs font-semibold text-slate-500">{kpi.detail}</p>
+              </div>
+            ))}
           </div>
-          <p className={`text-xs font-semibold ${pendingAssignments.length > 0 ? "text-amber-600 dark:text-amber-400" : "text-emerald-600 dark:text-emerald-400"}`}>
-            {pendingAssignments.length > 0
-              ? `${draftAssignments.length} ${t("in draft", "កំពុងព្រាង")}`
-              : `▲ ${t("All caught up", "បានបញ្ចប់ទាំងអស់")}`}
-          </p>
-        </div>
-
-        <div className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-1.5">
-          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-            {t("Completed reviews", "ការវាយតម្លៃបានបញ្ចប់")}
-          </p>
-          <div className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white tabular-nums">
-            {loading ? "—" : completedAssignments.length}
-          </div>
-          <p className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-            ▲ {t("Submitted to Oracle", "បានដាក់ស្នើទៅ Oracle")}
-          </p>
-        </div>
-
-        <div className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-1.5">
-          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-            {t("Active cycles", "វដ្តកំពុងដំណើរការ")}
-          </p>
-          <div className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white tabular-nums">
-            {loading ? "—" : activeCycles.length}
-          </div>
-          <p className="text-xs font-medium text-slate-500 dark:text-slate-400 truncate">
-            {activeCycles[0]?.name || t("No active cycles", "គ្មានវដ្តកំពុងដំណើរការ")}
-          </p>
-        </div>
-
-        <div className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-1.5">
-          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-            {t("Performance rating", "លទ្ធផលការវាយតម្លៃ")}
-          </p>
-          <div className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white tabular-nums">
-            {loading ? "—" : latestResult?.final_grade ? `Grade ${latestResult.final_grade}` : "N/A"}
-          </div>
-          <p className={`text-xs font-semibold ${latestResult?.final_score ? "text-emerald-600 dark:text-emerald-400" : "text-slate-400"}`}>
-            {latestResult?.final_score
-              ? `▲ ${latestResult.final_score} pts`
-              : t("Computed via PKG_EVALUATION", "គណនាដោយ PKG_EVALUATION")}
-          </p>
-        </div>
-      </div>
+        ))}
+      </section>
 
       {/* Row 2: Evaluation Activity Chart (Left) + Awaiting Review Queue (Right) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
@@ -336,7 +340,13 @@ export default function DashboardPage() {
 
           <div className="h-56 w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={chartData} margin={{ top: 20, right: 8, left: 8, bottom: 0 }}>
+              <AreaChart data={chartData} margin={{ top: 16, right: 8, left: 8, bottom: 0 }}>
+                <defs>
+                  <linearGradient id="evaluationActivityFill" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#A3E635" stopOpacity={0.52} />
+                    <stop offset="100%" stopColor="#A3E635" stopOpacity={0.03} />
+                  </linearGradient>
+                </defs>
                 <XAxis
                   dataKey="name"
                   axisLine={false}
@@ -351,22 +361,15 @@ export default function DashboardPage() {
                     fontSize: "12px",
                   }}
                 />
-                <Bar dataKey="count" radius={[8, 8, 0, 0]} maxBarSize={48}>
-                  <LabelList
-                    dataKey="count"
-                    position="top"
-                    fill="#64748b"
-                    fontSize={11}
-                    fontWeight={600}
-                  />
-                  {chartData.map((entry, idx) => (
-                    <Cell
-                      key={`bar-${idx}`}
-                      fill={entry.count === maxChartVal && maxChartVal > 0 ? "#dc2626" : "#1e293b"}
-                    />
-                  ))}
-                </Bar>
-              </BarChart>
+                <Area
+                  type="monotone"
+                  dataKey="count"
+                  stroke="#22C55E"
+                  strokeWidth={3}
+                  fill="url(#evaluationActivityFill)"
+                  activeDot={{ r: 5, fill: "#0F2E24", stroke: "#A3E635", strokeWidth: 3 }}
+                />
+              </AreaChart>
             </ResponsiveContainer>
           </div>
         </div>
@@ -379,7 +382,7 @@ export default function DashboardPage() {
             </h2>
             <Link
               href="/my-evaluations"
-              className="text-xs font-semibold text-red-600 hover:text-red-700 dark:text-red-400 hover:underline"
+              className="text-xs font-semibold text-emerald-700 hover:text-emerald-800 dark:text-emerald-400 hover:underline"
             >
               {t("View all", "មើលទាំងអស់")}
             </Link>
@@ -397,6 +400,9 @@ export default function DashboardPage() {
                 <p className="text-xs font-semibold text-slate-800 dark:text-slate-200">
                   {t("No pending evaluations", "គ្មានការវាយតម្លៃរង់ចាំទេ")}
                 </p>
+                <Link href="/my-evaluations" className="inline-flex text-xs font-semibold text-emerald-700 hover:underline">
+                  {t("Open evaluations", "បើកការវាយតម្លៃ")}
+                </Link>
               </div>
             ) : (
               pendingAssignments.slice(0, 4).map((item) => (
@@ -409,10 +415,10 @@ export default function DashboardPage() {
                       {getInitials(item.evaluatee_name)}
                     </div>
                     <div className="min-w-0">
-                      <p className="text-xs font-semibold text-slate-900 dark:text-white truncate">
+                      <p className="break-words text-xs font-semibold text-slate-900 dark:text-white">
                         {item.evaluatee_name}
                       </p>
-                      <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                      <p className="break-words text-[11px] text-slate-500 dark:text-slate-400">
                         {item.relationship_type} • {item.cycle_name}
                       </p>
                     </div>
@@ -478,7 +484,10 @@ export default function DashboardPage() {
             </div>
           ) : paginatedRows.length === 0 ? (
             <div className="py-12 text-center text-slate-500 dark:text-slate-400 text-xs">
-              {t("No evaluations found in this category.", "រកមិនឃើញការវាយតម្លៃទេ។")}
+              <p>{t("No evaluations found in this category.", "រកមិនឃើញការវាយតម្លៃទេ។")}</p>
+              <Link href="/my-evaluations" className="mt-3 inline-flex font-semibold text-emerald-700 hover:underline">
+                {t("Open evaluations", "បើកការវាយតម្លៃ")}
+              </Link>
             </div>
           ) : (
             <table className="w-full text-left border-collapse">
@@ -511,7 +520,7 @@ export default function DashboardPage() {
                       <td className="py-3.5 px-4 text-slate-600 dark:text-slate-300">
                         {asg.relationship_type}
                       </td>
-                      <td className="py-3.5 px-4 text-slate-600 dark:text-slate-300 max-w-[200px] truncate">
+                      <td className="break-words py-3.5 px-4 text-slate-600 dark:text-slate-300 max-w-[200px]">
                         {asg.cycle_name}
                       </td>
                       <td className="py-3.5 px-4">
@@ -521,7 +530,7 @@ export default function DashboardPage() {
                               ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-400"
                               : asg.evaluation_status === "DRAFT"
                               ? "bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-400"
-                              : "bg-blue-50 text-blue-700 dark:bg-blue-950/50 dark:text-blue-400"
+                              : "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-400"
                           }`}
                         >
                           {done ? t("Completed", "បានបញ្ចប់") : asg.evaluation_status || "Pending"}
@@ -601,7 +610,7 @@ export default function DashboardPage() {
 
       {/* Row 4: Bottom Split — Relationship Breakdown (Left) + Published Results Queue (Right) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        {/* Left: Progress Bars */}
+        {/* Left: Role breakdown donut */}
         <div className="lg:col-span-5 p-5 sm:p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-4">
           <h3 className="text-sm font-bold text-slate-900 dark:text-white">
             {t("Evaluations by role type", "ការវាយតម្លៃតាមប្រភេទតួនាទី")}
@@ -612,23 +621,40 @@ export default function DashboardPage() {
               {t("No evaluation data yet.", "មិនទាន់មានទិន្នន័យនៅឡើយទេ។")}
             </p>
           ) : (
-            <div className="space-y-3.5">
-              {categoryBreakdown.map((item) => (
-                <div key={item.label} className="space-y-1.5">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-medium text-slate-700 dark:text-slate-300">{item.label}</span>
-                    <span className="font-semibold text-slate-600 dark:text-slate-400 tabular-nums">
-                      {item.pct}%
+            <div className="grid grid-cols-[150px_1fr] items-center gap-4">
+              <div className="h-40">
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie
+                      data={categoryBreakdown}
+                      dataKey="count"
+                      nameKey="label"
+                      cx="50%"
+                      cy="50%"
+                      innerRadius={48}
+                      outerRadius={72}
+                      paddingAngle={3}
+                      stroke="none"
+                    >
+                      {categoryBreakdown.map((_, index) => (
+                        <Cell key={index} fill={["#22C55E", "#A3E635", "#84CC16", "#0F2E24", "#64748B"][index % 5]} />
+                      ))}
+                    </Pie>
+                    <Tooltip />
+                  </PieChart>
+                </ResponsiveContainer>
+              </div>
+              <div className="space-y-2">
+                {categoryBreakdown.map((item, index) => (
+                  <div key={item.label} className="flex items-center justify-between gap-3 text-xs">
+                    <span className="flex items-center gap-2 min-w-0 text-slate-600 dark:text-slate-300">
+                      <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: ["#22C55E", "#A3E635", "#84CC16", "#0F2E24", "#64748B"][index % 5] }} />
+                      <span className="break-words">{item.label}</span>
                     </span>
+                    <span className="font-semibold text-slate-800 dark:text-slate-200 tabular-nums">{item.pct}%</span>
                   </div>
-                  <div className="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-                    <div
-                      className="h-full rounded-full bg-slate-900 dark:bg-slate-200 transition-all"
-                      style={{ width: `${item.pct}%` }}
-                    />
-                  </div>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
           )}
         </div>
@@ -641,7 +667,7 @@ export default function DashboardPage() {
             </h3>
             <Link
               href="/my-results"
-              className="text-xs font-semibold text-red-600 hover:text-red-700 dark:text-red-400 hover:underline"
+              className="text-xs font-semibold text-emerald-700 hover:text-emerald-800 dark:text-emerald-400 hover:underline"
             >
               {t("Open results", "បើកលទ្ធផល")}
             </Link>
@@ -659,7 +685,7 @@ export default function DashboardPage() {
                   className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/70 dark:border-slate-800 flex items-center justify-between gap-3"
                 >
                   <div className="min-w-0">
-                    <p className="text-xs font-semibold text-slate-900 dark:text-white truncate">
+                    <p className="break-words text-xs font-semibold text-slate-900 dark:text-white">
                       {res.cycle_name}
                     </p>
                     <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
@@ -670,7 +696,7 @@ export default function DashboardPage() {
 
                   <Link
                     href={`/my-results/${res.id}`}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shrink-0 transition-colors"
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#22C55E] hover:bg-[#16A34A] text-white text-xs font-semibold shrink-0 transition-colors"
                   >
                     <span>{t("View", "មើល")}</span>
                     <ArrowUpRight className="w-3.5 h-3.5" />

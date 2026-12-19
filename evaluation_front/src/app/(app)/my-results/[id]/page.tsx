@@ -22,6 +22,7 @@ import {
   BarChart3
 } from "lucide-react";
 import Link from "next/link";
+import { getGradeColor } from "@/lib/grade-colors";
 import {
   ResponsiveContainer,
   RadarChart,
@@ -216,7 +217,7 @@ export default function ResultDetailPage() {
         <AlertCircle className="mx-auto h-12 w-12 text-rose-500" />
         <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100">Unable to load result</h2>
         <p className="text-sm text-slate-500 dark:text-slate-400">{(error as Error)?.message || "Result not found."}</p>
-        <Link href="/my-results" className="inline-flex items-center gap-2 text-sm text-blue-600 font-semibold hover:underline">
+        <Link href="/my-results" className="inline-flex items-center gap-2 text-sm text-emerald-700 font-semibold hover:underline">
           <ArrowLeft className="h-4 w-4" /> Back to My Results
         </Link>
       </div>
@@ -224,7 +225,7 @@ export default function ResultDetailPage() {
   }
 
   const band = result.rating_band;
-  const gradeColor = band?.color_hex || "#16a34a";
+  const gradeColor = getGradeColor(band?.grade_code || result.final_grade);
   const finalScoreNum = result.final_score !== null ? Number(result.final_score).toFixed(2) : "N/A";
   const isAck = result.acknowledged_at !== null;
 
@@ -268,7 +269,7 @@ export default function ResultDetailPage() {
             <button
               type="button"
               onClick={() => setAckDialogOpen(true)}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl bg-blue-600 hover:bg-blue-700 text-white transition-colors shadow-sm"
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl bg-[#0F2E24] hover:bg-[#1E4D3D] text-white transition-colors shadow-sm"
             >
               <UserCheck className="h-3.5 w-3.5" />
               {t("Acknowledge Result", "ទទួលស្គាល់លទ្ធផល")}
@@ -382,7 +383,7 @@ export default function ResultDetailPage() {
         <div className="lg:col-span-7 rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-sm flex flex-col justify-between">
           <div>
             <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
-              <TrendingUp className="h-5 w-5 text-blue-600 dark:text-blue-400" />
+              <TrendingUp className="h-5 w-5 text-emerald-700 dark:text-emerald-400" />
               {t("Competency Radar Analysis", "ក្រាហ្វិកវិភាគសមត្ថភាព")}
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
@@ -428,7 +429,7 @@ export default function ResultDetailPage() {
                                 {data.subject_km}
                               </p>
                             )}
-                            <p className="mt-1 font-semibold text-blue-600 dark:text-blue-400">
+                            <p className="mt-1 font-semibold text-emerald-700 dark:text-emerald-400">
                               Score: {data.score.toFixed(2)} / 5.00
                             </p>
                           </div>
@@ -470,7 +471,7 @@ export default function ResultDetailPage() {
                           <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 p-3 shadow-lg text-xs max-w-xs">
                             <p className="font-bold text-slate-900 dark:text-slate-100">{d.subject}</p>
                             {d.question && <p className="text-slate-500 mt-0.5 line-clamp-2">{d.question}</p>}
-                            <p className="mt-1 font-semibold text-blue-600 dark:text-blue-400">
+                            <p className="mt-1 font-semibold text-emerald-700 dark:text-emerald-400">
                               Avg Score: {Number(d.score).toFixed(2)} / 5.00
                             </p>
                           </div>
@@ -581,7 +582,7 @@ export default function ResultDetailPage() {
             {result.calibrated_score && (
               <div className="pt-3 border-t border-slate-100 dark:border-slate-800 text-xs flex justify-between text-slate-600 dark:text-slate-400">
                 <span>Calculated: {result.calculated_score}</span>
-                <span className="font-bold text-blue-600 dark:text-blue-400">
+                <span className="font-bold text-emerald-700 dark:text-emerald-400">
                   Calibrated: {result.calibrated_score}
                 </span>
               </div>
@@ -608,7 +609,7 @@ export default function ResultDetailPage() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-4">
             <div>
               <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
-                <BarChart3 className="h-5 w-5 text-blue-600 dark:text-blue-400" />
+                <BarChart3 className="h-5 w-5 text-emerald-700 dark:text-emerald-400" />
                 {t("Answer Analysis by Question", "ការវិភាគចម្លើយតាមសំណួរ")}
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
@@ -634,7 +635,7 @@ export default function ResultDetailPage() {
                   <div className="flex items-start justify-between gap-3">
                     <div className="space-y-1 min-w-0">
                       <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
-                        <span className="font-mono font-bold text-blue-600 dark:text-blue-400">
+                        <span className="font-mono font-bold text-emerald-700 dark:text-emerald-400">
                           Q{idx + 1}
                         </span>
                         {qa.section_title && (
@@ -643,7 +644,7 @@ export default function ResultDetailPage() {
                           </span>
                         )}
                         {qa.competency_name && (
-                          <span className="px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 font-semibold">
+                          <span className="px-2 py-0.5 rounded-md bg-lime-50 dark:bg-lime-950/60 text-lime-900 dark:text-lime-200 font-semibold">
                             {qa.competency_name}
                           </span>
                         )}
@@ -736,7 +737,7 @@ export default function ResultDetailPage() {
             value={ackComment}
             onChange={(e) => setAckComment(e.target.value)}
             placeholder="Type any comments or agreed development goals..."
-            className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 p-3 text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 p-3 text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-700"
           />
         </div>
 
@@ -752,7 +753,7 @@ export default function ResultDetailPage() {
             type="button"
             disabled={ackMutation.isPending}
             onClick={() => ackMutation.mutate(ackComment)}
-            className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700"
+            className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl text-xs font-semibold text-white bg-[#0F2E24] hover:bg-[#1E4D3D]"
           >
             {ackMutation.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <UserCheck className="h-3.5 w-3.5" />}
             Confirm Acknowledgment
@@ -781,7 +782,7 @@ export default function ResultDetailPage() {
             value={appealReason}
             onChange={(e) => setAppealReason(e.target.value)}
             placeholder="Explain specifically why you are appealing this evaluation..."
-            className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 p-3 text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 p-3 text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-700"
           />
           <span className="text-[11px] text-slate-400">
             Characters entered: {appealReason.length} (minimum 10 required)

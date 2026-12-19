@@ -21,6 +21,7 @@ import {
   ChevronRight
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { getGradeColor } from "@/lib/grade-colors";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Dialog,
@@ -177,7 +178,7 @@ export default function CalibrationBoardPage() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-5">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100 flex items-center gap-2">
-            <SlidersHorizontal className="h-7 w-7 text-blue-600 dark:text-blue-400" />
+            <SlidersHorizontal className="h-7 w-7 text-emerald-700 dark:text-emerald-400" />
             {t("Calibration Board", "ក្រុមប្រឹក្សាកែតម្រូវពិន្ទុ")}
           </h1>
           <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
@@ -194,7 +195,7 @@ export default function CalibrationBoardPage() {
           <select
             value={selectedCycleId}
             onChange={(e) => setSelectedCycleId(e.target.value)}
-            className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-medium text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-sm"
+            className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-medium text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-700 shadow-sm"
           >
             <option value="">All Active Cycles</option>
             {cycles.map((c) => (
@@ -217,7 +218,7 @@ export default function CalibrationBoardPage() {
         {/* Average Score */}
         <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm">
           <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">Cycle Mean Score</span>
-          <p className="text-2xl font-black text-blue-600 dark:text-blue-400 mt-1">
+          <p className="mt-1 text-2xl font-black text-[#0F2E24] dark:text-emerald-400">
             {avgScore} <span className="text-xs font-normal text-slate-400">/ 5.00</span>
           </p>
         </div>
@@ -238,7 +239,7 @@ export default function CalibrationBoardPage() {
               <span className="text-xs px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold dark:bg-emerald-950 dark:text-emerald-300">
                 A: {gradeCounts.A}
               </span>
-              <span className="text-xs px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-bold dark:bg-blue-950 dark:text-blue-300">
+              <span className="text-xs px-2 py-0.5 rounded bg-lime-100 text-lime-900 font-bold dark:bg-lime-950 dark:text-lime-200">
                 B: {gradeCounts.B}
               </span>
               <span className="text-xs px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-bold dark:bg-amber-950 dark:text-amber-300">
@@ -258,7 +259,7 @@ export default function CalibrationBoardPage() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search by employee name, ID, or department..."
-            className="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-sm"
+            className="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-700 shadow-sm"
           />
         </div>
 
@@ -318,7 +319,7 @@ export default function CalibrationBoardPage() {
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {filteredResults.map((item) => {
                   const hasAdjustment = Boolean(item.calibrated_score);
-                  const colorHex = item.grade_color_hex || "#16a34a";
+                  const colorHex = getGradeColor(item.final_grade);
 
                   return (
                     <tr
@@ -328,7 +329,7 @@ export default function CalibrationBoardPage() {
                     >
                       {/* Employee */}
                       <td className="px-5 py-4">
-                        <div className="font-bold text-slate-900 dark:text-slate-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+                        <div className="font-bold text-slate-900 dark:text-slate-100 group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition-colors">
                           {item.evaluatee_name}
                         </div>
                         <div className="text-[11px] text-slate-400 font-mono">
@@ -354,7 +355,7 @@ export default function CalibrationBoardPage() {
                       {/* Calibrated */}
                       <td className="px-5 py-4 text-center">
                         {item.calibrated_score !== null ? (
-                          <span className="font-bold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/60 px-2 py-0.5 rounded-md">
+                          <span className="rounded-md border border-emerald-200 bg-emerald-50 px-2 py-0.5 font-bold text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-300">
                             {Number(item.calibrated_score).toFixed(2)}
                           </span>
                         ) : (
@@ -453,7 +454,7 @@ export default function CalibrationBoardPage() {
                   <label className="text-xs font-bold text-slate-800 dark:text-slate-200">
                     New Calibrated Score (1.00 - 5.00):
                   </label>
-                  <span className="text-lg font-black text-blue-600 dark:text-blue-400 font-mono">
+                  <span className="text-lg font-black text-emerald-700 dark:text-emerald-400 font-mono">
                     {newScore.toFixed(2)}
                   </span>
                 </div>
@@ -465,7 +466,7 @@ export default function CalibrationBoardPage() {
                   step="0.05"
                   value={newScore}
                   onChange={(e) => setNewScore(parseFloat(e.target.value))}
-                  className="w-full accent-blue-600 h-2 bg-slate-200 dark:bg-slate-700 rounded-lg cursor-pointer"
+                  className="w-full accent-emerald-700 h-2 bg-slate-200 dark:bg-slate-700 rounded-lg cursor-pointer"
                 />
 
                 <div className="flex justify-between text-[11px] text-slate-400 font-medium px-1">
@@ -495,7 +496,7 @@ export default function CalibrationBoardPage() {
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
                   placeholder="Provide substantive justification for score calibration (e.g. cross-team peer normalization, exceptional strategic impact)..."
-                  className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 p-3 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 p-3 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-700"
                 />
                 {reason.trim().length < 5 && (
                   <p className="text-[11px] text-rose-500 font-medium">
@@ -523,7 +524,7 @@ export default function CalibrationBoardPage() {
                     reason: reason.trim(),
                   });
                 }}
-                className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm"
+                className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl text-xs font-semibold text-white bg-[#0F2E24] hover:bg-[#1E4D3D] disabled:opacity-50 disabled:cursor-not-allowed shadow-sm"
               >
                 {adjustMutation.isPending ? (
                   <>

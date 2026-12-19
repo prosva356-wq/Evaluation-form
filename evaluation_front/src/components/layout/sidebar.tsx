@@ -1,8 +1,8 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   LayoutDashboard,
   ClipboardList,
@@ -18,14 +18,18 @@ import {
   GraduationCap,
   User as UserNavIcon,
   UserCog,
-  Settings
+  Settings,
+  LogOut
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { getUserDisplayName, getUserRoleLabel } from "@/lib/auth";
+import { UserAvatar } from "@/components/ui/avatar";
 import { useAuth, useLanguage } from "@/app/providers";
 
 interface SidebarProps {
   collapsed: boolean;
   onToggle: () => void;
+  mobileOpen: boolean;
 }
 
 interface NavItem {
@@ -36,14 +40,34 @@ interface NavItem {
   roles?: string[];
 }
 
-export function Sidebar({ collapsed, onToggle }: SidebarProps) {
+export function Sidebar({ collapsed, onToggle, mobileOpen }: SidebarProps) {
   const pathname = usePathname();
-  const { user } = useAuth();
+  const router = useRouter();
+  const { user, setUser } = useAuth();
   const { locale } = useLanguage();
+  const displayName = getUserDisplayName(user);
+  const roleLabel = getUserRoleLabel(user, locale);
+  const [avatarTimestamp, setAvatarTimestamp] = useState<number>(0);
   const userRoles = user?.roles || [];
   const isSuperAdmin = user?.is_superuser || user?.is_staff || userRoles.includes("SUPER_ADMIN") || userRoles.includes("ADMIN");
   const isHRAdmin = isSuperAdmin || userRoles.includes("HR_ADMIN");
   const isTeacher = user?.user_type === "TEACHER" || userRoles.includes("TEACHER");
+
+  useEffect(() => {
+    const onAvatarUpdated = () => setAvatarTimestamp(Date.now());
+    window.addEventListener("avatar-updated", onAvatarUpdated);
+    return () => window.removeEventListener("avatar-updated", onAvatarUpdated);
+  }, []);
+
+  const handleLogout = async () => {
+    try {
+      await fetch("/api/auth/logout", { method: "POST" });
+    } finally {
+      setUser(null);
+      router.push("/login");
+      router.refresh();
+    }
+  };
 
   const navItems: NavItem[] = [
     {
@@ -134,25 +158,33 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
     return item.roles.some((r) => userRoles.includes(r));
   });
 
+  const navGroups = [
+    { title: "Overview", items: filteredNavItems.filter((item) => ["Dashboard"].includes(item.title)) },
+    { title: "Evaluations", items: filteredNavItems.filter((item) => ["My Evaluations", "My Results", "Teacher Reports", "Student Reports", "Calibration Board"].includes(item.title)) },
+    { title: "Administration", items: filteredNavItems.filter((item) => ["Forms Builder", "Cycles & Scope", "Results & Reports", "User Management", "System Admin"].includes(item.title)) },
+    { title: "Account", items: filteredNavItems.filter((item) => ["My Profile", "Settings"].includes(item.title)) },
+  ].filter((group) => group.items.length > 0);
+
   return (
     <aside
       className={cn(
-        "h-screen sticky top-0 z-30 flex flex-col bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 transition-all duration-300 shadow-sm",
+        "fixed inset-y-0 left-0 z-50 h-screen md:sticky flex flex-col bg-[#0F2E24] text-white border-r border-white/5 transition-transform md:transition-all duration-300 shadow-sm",
+        mobileOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0",
         collapsed ? "w-20" : "w-64"
       )}
     >
       {/* Brand Header */}
-      <div className="h-16 flex items-center justify-between px-4 border-b border-slate-200 dark:border-slate-800">
+      <div className="h-16 shrink-0 flex items-center justify-between px-4 border-b border-white/10">
         <Link href="/dashboard" className="flex items-center gap-3 overflow-hidden">
-          <div className="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-md shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-[#A3E635] text-[#0F2E24] flex items-center justify-center shadow-md shrink-0">
             <GraduationCap className="w-6 h-6" />
           </div>
           {!collapsed && (
             <div className="flex flex-col truncate">
-              <span className="font-bold text-sm tracking-tight text-slate-900 dark:text-slate-100">
+              <span className="font-bold text-sm tracking-tight text-white">
                 Evaluation System
               </span>
-              <span className="text-[10px] text-slate-500 dark:text-slate-400 uppercase tracking-wider font-medium">
+              <span className="text-[10px] text-emerald-100/70 uppercase tracking-wider font-medium">
                 Oracle 23ai Engine
               </span>
             </div>
@@ -160,7 +192,7 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
         </Link>
         <button
           onClick={onToggle}
-          className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shrink-0"
+          className="p-1.5 rounded-lg text-emerald-100/70 hover:text-white hover:bg-white/10 transition-colors shrink-0"
           title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
         >
           {collapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
@@ -168,44 +200,73 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
       </div>
 
       {/* Navigation Items */}
-      <nav className="flex-1 overflow-y-auto px-3 py-4 flex flex-col gap-1.5">
-        {filteredNavItems.map((item) => {
-          const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`);
-          const Icon = item.icon;
+      <nav className="min-h-0 flex-1 overflow-y-auto px-3 py-4 flex flex-col gap-4">
+        {navGroups.map((group) => (
+          <div key={group.title} className="space-y-1.5">
+            {!collapsed && (
+              <p className="px-3 pb-1 text-[10px] font-bold uppercase tracking-[0.18em] text-emerald-100/70">
+                {group.title}
+              </p>
+            )}
+            {group.items.map((item) => {
+              const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`);
+              const Icon = item.icon;
 
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={cn(
-                "flex items-center gap-3.5 px-3 py-2.5 rounded-xl font-medium text-sm transition-all group relative",
-                isActive
-                  ? "bg-blue-600 text-white shadow-sm shadow-blue-600/20"
-                  : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800/70"
-              )}
-              title={collapsed ? (locale === "km" ? item.titleKm : item.title) : undefined}
-            >
-              <Icon className={cn("w-5 h-5 shrink-0", isActive ? "text-white" : "text-slate-400 group-hover:text-slate-700 dark:text-slate-400 dark:group-hover:text-slate-200")} />
-              {!collapsed && (
-                <span className="truncate">{locale === "km" ? item.titleKm : item.title}</span>
-              )}
-              {collapsed && isActive && (
-                <div className="absolute right-1 w-1.5 h-1.5 rounded-full bg-blue-400" />
-              )}
-            </Link>
-          );
-        })}
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={cn(
+                    "flex items-center gap-3.5 px-3 py-2.5 rounded-xl font-medium text-sm transition-all group relative",
+                    isActive
+                      ? "bg-[#1E4D3D] text-white shadow-sm"
+                      : "text-emerald-50/75 hover:text-white hover:bg-white/10"
+                  )}
+                  title={collapsed ? (locale === "km" ? item.titleKm : item.title) : undefined}
+                >
+                  <Icon className={cn("w-5 h-5 shrink-0", isActive ? "text-[#A3E635]" : "text-emerald-100/60 group-hover:text-white")} />
+                  {!collapsed && (
+                    <span className="truncate">{locale === "km" ? item.titleKm : item.title}</span>
+                  )}
+                  {collapsed && isActive && (
+                    <div className="absolute right-1 w-1.5 h-1.5 rounded-full bg-[#A3E635]" />
+                  )}
+                </Link>
+              );
+            })}
+          </div>
+        ))}
       </nav>
 
-      {/* Footer System Status */}
+      {/* Footer account and system status */}
       {!collapsed && (
-        <div className="p-4 border-t border-slate-200 dark:border-slate-800">
-          <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60 flex items-center gap-3">
-            <div className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
-            <div className="text-xs">
-              <p className="font-semibold text-slate-900 dark:text-slate-200">Oracle DB Free</p>
-              <p className="text-[10px] text-slate-500 dark:text-slate-400">PKG_EVALUATION Valid</p>
-            </div>
+        <div className="relative z-20 shrink-0 border-t border-white/10 px-4 py-3 pb-4 space-y-2 bg-[#0F2E24]">
+          <div className="w-full px-2.5 py-2 rounded-xl bg-white/[0.06] border border-white/10 flex items-center gap-2.5 overflow-hidden">
+            <div className="w-2 h-2 rounded-full bg-[#A3E635]" />
+            <p className="truncate text-[10px] text-emerald-50/80">Oracle DB Free · PKG_EVALUATION Valid</p>
+          </div>
+          <div className="flex items-center gap-2.5 rounded-xl px-1.5 py-1.5">
+            <Link href="/profile" aria-label="Open profile" className="flex min-w-0 flex-1 items-center gap-2.5 rounded-lg hover:bg-white/10 transition-colors">
+              <UserAvatar
+                userId={user?.id}
+                name={displayName}
+                size={32}
+                timestamp={avatarTimestamp}
+              />
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-xs font-semibold text-white">{displayName}</p>
+                <p className="truncate text-[10px] text-emerald-100/80">{roleLabel}</p>
+              </div>
+            </Link>
+            <button
+              type="button"
+              onClick={() => void handleLogout()}
+              className="p-1.5 shrink-0 rounded-lg text-emerald-100/70 hover:text-white hover:bg-white/10"
+              title="Sign out"
+              aria-label="Sign out"
+            >
+              <LogOut className="h-4 w-4" />
+            </button>
           </div>
         </div>
       )}

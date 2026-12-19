@@ -140,6 +140,7 @@ export default function FormsBuilderPage() {
   const [loading, setLoading] = useState(true);
   const [selectedFormDetail, setSelectedFormDetail] = useState<FormDetail | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   // Modals state
   const [showCreateModal, setShowCreateModal] = useState(false);
@@ -180,6 +181,7 @@ export default function FormsBuilderPage() {
 
   const loadData = async (scopeToLoad: "MINE" | "TEMPLATES" | "ALL" = formScope) => {
     setLoading(true);
+    setLoadError(null);
     try {
       let formsUrl = "/api/proxy/v1/forms/";
       if (scopeToLoad === "TEMPLATES") {
@@ -204,6 +206,8 @@ export default function FormsBuilderPage() {
         } else {
           setSelectedFormDetail(null);
         }
+      } else {
+        setLoadError("We couldn't load evaluation forms.");
       }
       if (tRes.ok) {
         const typeData = await tRes.json();
@@ -227,6 +231,7 @@ export default function FormsBuilderPage() {
         }
       }
     } catch {
+      setLoadError("We couldn't reach the forms service.");
       toast.error("Failed to load forms data");
     } finally {
       setLoading(false);
@@ -593,7 +598,7 @@ export default function FormsBuilderPage() {
             <h1 className="text-2xl font-bold tracking-tight text-foreground">
               Evaluation Forms & Question Bank
             </h1>
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-100 text-blue-700 dark:bg-blue-950/60 dark:text-blue-400">
+            <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-400">
               Template Builder
             </span>
           </div>
@@ -602,13 +607,25 @@ export default function FormsBuilderPage() {
           </p>
         </div>
 
-        <button
-          onClick={() => setShowCreateModal(true)}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium shadow-sm transition-all shrink-0"
-        >
-          <Plus className="w-4 h-4" />
-          <span>New Form Template</span>
-        </button>
+        <div className="flex items-center gap-2 shrink-0">
+          {selectedFormDetail && (
+            <button
+              type="button"
+              onClick={() => document.getElementById("form-structure-inspector")?.scrollIntoView({ behavior: "smooth", block: "start" })}
+              className="inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-700 text-sm font-medium lg:hidden"
+            >
+              <FileText className="w-4 h-4" />
+              <span>Inspector</span>
+            </button>
+          )}
+          <button
+            onClick={() => setShowCreateModal(true)}
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium shadow-sm transition-all shrink-0"
+          >
+            <Plus className="w-4 h-4" />
+            <span>New Form Template</span>
+          </button>
+        </div>
       </div>
 
       {/* Tabs */}
@@ -664,7 +681,7 @@ export default function FormsBuilderPage() {
                 }}
                 className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors flex items-center gap-1.5 ${
                   formScope === "MINE"
-                    ? "bg-blue-600 text-white shadow-sm"
+                    ? "bg-emerald-600 text-white shadow-sm"
                     : "bg-card border border-border text-muted-foreground hover:text-foreground"
                 }`}
               >
@@ -678,7 +695,7 @@ export default function FormsBuilderPage() {
                 }}
                 className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors flex items-center gap-1.5 ${
                   formScope === "TEMPLATES"
-                    ? "bg-blue-600 text-white shadow-sm"
+                    ? "bg-emerald-600 text-white shadow-sm"
                     : "bg-card border border-border text-muted-foreground hover:text-foreground"
                 }`}
               >
@@ -693,7 +710,7 @@ export default function FormsBuilderPage() {
                   }}
                   className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors flex items-center gap-1.5 ${
                     formScope === "ALL"
-                      ? "bg-blue-600 text-white shadow-sm"
+                      ? "bg-emerald-600 text-white shadow-sm"
                       : "bg-card border border-border text-muted-foreground hover:text-foreground"
                   }`}
                 >
@@ -703,14 +720,26 @@ export default function FormsBuilderPage() {
               )}
             </div>
 
-            {loading ? (
+            {loadError ? (
+              <div className="rounded-2xl border border-rose-200 bg-rose-50 p-8 text-center">
+                <h3 className="text-base font-semibold text-rose-900">Unable to load forms</h3>
+                <p className="mt-1 text-sm text-rose-700">{loadError}</p>
+                <button
+                  type="button"
+                  onClick={() => loadData(formScope)}
+                  className="mt-4 rounded-xl bg-rose-700 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-800"
+                >
+                  Try again
+                </button>
+              </div>
+            ) : loading ? (
               <div className="py-12 text-center text-muted-foreground">
-                <Loader2 className="w-6 h-6 animate-spin mx-auto text-blue-600 mb-2" />
+                <Loader2 className="w-6 h-6 animate-spin mx-auto text-emerald-700 mb-2" />
                 <p className="text-xs">Loading forms...</p>
               </div>
             ) : forms.length === 0 ? (
               <div className="bg-card rounded-2xl border border-border p-8 text-center text-muted-foreground space-y-3">
-                <FileSpreadsheet className="w-10 h-10 mx-auto opacity-40 text-blue-600" />
+                <FileSpreadsheet className="w-10 h-10 mx-auto opacity-40 text-emerald-700" />
                 <h3 className="text-base font-semibold text-foreground">
                   {formScope === "MINE"
                     ? "You haven't created any evaluation forms yet"
@@ -726,7 +755,7 @@ export default function FormsBuilderPage() {
                 {formScope === "MINE" && (
                   <button
                     onClick={() => setShowCreateModal(true)}
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium transition-all"
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium transition-all"
                   >
                     <Plus className="w-4 h-4" />
                     <span>Create Evaluation Form</span>
@@ -743,8 +772,8 @@ export default function FormsBuilderPage() {
                       onClick={() => handleInspectForm(form.id)}
                       className={`bg-card rounded-2xl border p-5 transition-all cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
                         isSelected
-                          ? "border-blue-600 ring-1 ring-blue-600/30 shadow-md"
-                          : "border-border hover:border-blue-500/50"
+                          ? "border-emerald-600 ring-1 ring-emerald-600/30 shadow-md"
+                          : "border-border hover:border-emerald-500/50"
                       }`}
                     >
                       <div className="space-y-1.5 flex-1 min-w-0">
@@ -764,7 +793,7 @@ export default function FormsBuilderPage() {
                             {form.status}
                           </span>
                           {isOwner ? (
-                            <span className="px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300 font-semibold text-[10px] flex items-center gap-1">
+                            <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 font-semibold text-[10px] flex items-center gap-1">
                               <UserIcon className="w-3 h-3" />
                               <span>Created by You ({user?.full_name || "Sorn Tola"})</span>
                             </span>
@@ -775,10 +804,10 @@ export default function FormsBuilderPage() {
                           )}
                           <span className="text-xs text-muted-foreground">Type: {form.type_name}</span>
                         </div>
-                        <h3 className="font-bold text-foreground text-base tracking-tight truncate">
+                        <h3 className="break-words font-bold text-foreground text-base tracking-tight">
                           {form.name}
                         </h3>
-                        <p className="text-xs text-muted-foreground line-clamp-1">
+                        <p className="break-words text-xs text-muted-foreground line-clamp-2">
                           {form.description || "Evaluation form template for performance appraisal."}
                         </p>
                         <div className="flex items-center gap-4 text-xs text-muted-foreground pt-1">
@@ -809,7 +838,7 @@ export default function FormsBuilderPage() {
                             e.stopPropagation();
                             setShareModalForm(form);
                           }}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 dark:bg-blue-950/40 dark:text-blue-300 dark:hover:bg-blue-900/40 text-xs font-semibold transition-colors"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-800 hover:bg-emerald-100 dark:bg-emerald-950/40 dark:text-emerald-300 dark:hover:bg-emerald-900/40 text-xs font-semibold transition-colors"
                           title="Serve Form to Guests and Users"
                         >
                           <Share2 className="w-3.5 h-3.5" />
@@ -833,7 +862,7 @@ export default function FormsBuilderPage() {
                           }}
                           className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-accent hover:bg-accent/80 text-xs font-semibold text-foreground transition-colors"
                         >
-                          <Eye className="w-3.5 h-3.5 text-blue-600" />
+                          <Eye className="w-3.5 h-3.5 text-emerald-700" />
                           <span>Inspect</span>
                         </button>
                         {(isOwner || isAdmin) && (
@@ -856,10 +885,10 @@ export default function FormsBuilderPage() {
           </div>
 
           {/* Right Column: Form Inspector Pane */}
-          <div className="bg-card rounded-2xl border border-border p-5 space-y-4 flex flex-col h-fit sticky top-20">
+          <div id="form-structure-inspector" className="bg-card rounded-2xl border border-border p-5 space-y-4 flex flex-col h-fit lg:sticky lg:top-20 scroll-mt-24">
             <div className="flex items-center justify-between pb-3 border-b border-border">
               <h3 className="font-bold text-sm text-foreground flex items-center gap-2">
-                <FileText className="w-4 h-4 text-blue-600" />
+                <FileText className="w-4 h-4 text-emerald-700" />
                 <span>Form Structure Inspector</span>
               </h3>
               {selectedFormDetail && (
@@ -869,12 +898,12 @@ export default function FormsBuilderPage() {
                     className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-border text-foreground text-xs font-medium hover:bg-accent transition-colors"
                     title="Open live runner in new tab"
                   >
-                    <ExternalLink className="w-3.5 h-3.5 text-blue-600" />
+                    <ExternalLink className="w-3.5 h-3.5 text-emerald-700" />
                     <span>Live Runner</span>
                   </button>
                   <button
                     onClick={() => setShowAddSectionModal(true)}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-600 text-white text-xs font-medium hover:bg-blue-700 transition-colors"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-medium hover:bg-emerald-700 transition-colors"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>Add Section</span>
@@ -885,7 +914,7 @@ export default function FormsBuilderPage() {
 
             {detailLoading ? (
               <div className="py-16 text-center text-muted-foreground">
-                <Loader2 className="w-6 h-6 animate-spin mx-auto text-blue-600 mb-2" />
+                <Loader2 className="w-6 h-6 animate-spin mx-auto text-emerald-700 mb-2" />
                 <p className="text-xs">Loading sections and questions...</p>
               </div>
             ) : selectedFormDetail ? (
@@ -895,7 +924,7 @@ export default function FormsBuilderPage() {
                     <span className="font-bold text-sm text-foreground">
                       {selectedFormDetail.name}
                     </span>
-                    <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300">
+                    <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
                       {selectedFormDetail.status}
                     </span>
                   </div>
@@ -910,7 +939,7 @@ export default function FormsBuilderPage() {
                       <p className="mb-2">No sections defined yet.</p>
                       <button
                         onClick={() => setShowAddSectionModal(true)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 text-white font-medium hover:bg-blue-700"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-medium hover:bg-emerald-700"
                       >
                         <Plus className="w-3 h-3" />
                         <span>Add First Section</span>
@@ -928,18 +957,18 @@ export default function FormsBuilderPage() {
                               Section {idx + 1}: {sec.title}
                             </span>
                             {sec.title_km && (
-                              <span className="text-[11px] text-blue-600 dark:text-blue-400 font-medium">
+                              <span className="text-[11px] text-emerald-700 dark:text-emerald-400 font-medium">
                                 {sec.title_km}
                               </span>
                             )}
                           </div>
                           <div className="flex items-center gap-2">
-                            <span className="text-xs font-bold text-blue-600 bg-blue-50 dark:bg-blue-950/60 px-2 py-0.5 rounded">
+                            <span className="text-xs font-bold text-emerald-700 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded">
                               {sec.weight}%
                             </span>
                             <button
                               onClick={() => openAddQuestionModal(sec.id)}
-                              className="p-1 rounded hover:bg-accent text-blue-600"
+                              className="p-1 rounded hover:bg-accent text-emerald-700"
                               title="Add Question to Section"
                             >
                               <Plus className="w-3.5 h-3.5" />
@@ -964,7 +993,7 @@ export default function FormsBuilderPage() {
                               <button
                                 type="button"
                                 onClick={() => openAddQuestionModal(sec.id)}
-                                className="inline-flex items-center gap-1 text-[11px] text-blue-600 hover:underline font-semibold"
+                                className="inline-flex items-center gap-1 text-[11px] text-emerald-700 hover:underline font-semibold"
                               >
                                 <Plus className="w-3 h-3" />
                                 <span>Add Question</span>
@@ -1003,13 +1032,13 @@ export default function FormsBuilderPage() {
                                           key={opt.id}
                                           className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-muted text-[10px] text-muted-foreground border border-border/80"
                                         >
-                                          <span className="w-1.5 h-1.5 rounded-full bg-blue-500 shrink-0"></span>
+                                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span>
                                           <span className="font-medium text-foreground">{opt.label}</span>
                                           {opt.label_km && (
                                             <span className="text-muted-foreground font-khmer">({opt.label_km})</span>
                                           )}
                                           {opt.score_value !== undefined && opt.score_value !== null && (
-                                            <span className="text-blue-600 dark:text-blue-400 font-semibold">({opt.score_value} pts)</span>
+                                            <span className="text-emerald-700 dark:text-emerald-400 font-semibold">({opt.score_value} pts)</span>
                                           )}
                                         </span>
                                       ))}
@@ -1035,7 +1064,7 @@ export default function FormsBuilderPage() {
               </div>
             ) : (
               <div className="py-16 text-center text-muted-foreground">
-                <FileText className="w-8 h-8 mx-auto mb-2 opacity-40 text-blue-600" />
+                <FileText className="w-8 h-8 mx-auto mb-2 opacity-40 text-emerald-700" />
                 <p className="text-xs">Select a form to inspect sections, questions, and weights.</p>
               </div>
             )}
@@ -1049,10 +1078,10 @@ export default function FormsBuilderPage() {
           {(Array.isArray(competencies) ? competencies : []).map((comp) => (
             <div
               key={comp.id}
-              className="bg-card rounded-2xl border border-border p-5 space-y-3 shadow-sm hover:border-blue-500/40 transition-all"
+              className="bg-card rounded-2xl border border-border p-5 space-y-3 shadow-sm hover:border-emerald-500/40 transition-all"
             >
               <div className="flex items-center justify-between">
-                <span className="font-mono text-xs px-2.5 py-0.5 rounded-md bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 font-bold">
+                <span className="font-mono text-xs px-2.5 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 font-bold">
                   {comp.code}
                 </span>
                 <span className="text-xs px-2 py-0.5 rounded-full bg-muted text-muted-foreground font-medium">
@@ -1061,7 +1090,7 @@ export default function FormsBuilderPage() {
               </div>
               <div>
                 <h3 className="font-bold text-foreground text-sm">{comp.name}</h3>
-                {comp.name_km && <p className="text-xs text-blue-600 dark:text-blue-400 font-medium">{comp.name_km}</p>}
+                {comp.name_km && <p className="text-xs text-emerald-700 dark:text-emerald-400 font-medium">{comp.name_km}</p>}
               </div>
               <p className="text-xs text-muted-foreground leading-relaxed">
                 {comp.description || "Core organizational competency metric evaluated across reviews."}
@@ -1093,7 +1122,7 @@ export default function FormsBuilderPage() {
                     className="flex items-center justify-between p-2.5 rounded-xl bg-muted/50 border border-border text-xs"
                   >
                     <div className="flex items-center gap-2">
-                      <span className="w-6 h-6 rounded-full bg-blue-600 text-white font-bold flex items-center justify-center text-xs shrink-0">
+                      <span className="w-6 h-6 rounded-full bg-emerald-600 text-white font-bold flex items-center justify-center text-xs shrink-0">
                         {lvl.level_value}
                       </span>
                       <span className="font-semibold text-foreground">{lvl.label}</span>
@@ -1115,7 +1144,7 @@ export default function FormsBuilderPage() {
           <div className="bg-card rounded-3xl max-w-lg w-full p-6 border border-border shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between pb-3 border-b border-border">
               <div className="flex items-center gap-2">
-                <Sparkles className="w-5 h-5 text-blue-600" />
+                <Sparkles className="w-5 h-5 text-emerald-700" />
                 <h3 className="text-lg font-bold text-foreground">Create Evaluation Form</h3>
               </div>
               <button
@@ -1138,7 +1167,7 @@ export default function FormsBuilderPage() {
                     value={formCode}
                     onChange={(e) => setFormCode(e.target.value)}
                     placeholder="e.g. FORM-360-MGMT"
-                    className="w-full px-3 py-2 bg-muted/50 border border-border rounded-xl text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className="w-full px-3 py-2 bg-muted/50 border border-border rounded-xl text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-emerald-700"
                   />
                 </div>
 
@@ -1149,7 +1178,7 @@ export default function FormsBuilderPage() {
                   <select
                     value={formTypeId}
                     onChange={(e) => setFormTypeId(Number(e.target.value))}
-                    className="w-full px-3 py-2 bg-muted/50 border border-border rounded-xl text-foreground focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className="w-full px-3 py-2 bg-muted/50 border border-border rounded-xl text-foreground focus:outline-none focus:ring-2 focus:ring-emerald-700"
                   >
                     {(Array.isArray(evaluationTypes) ? evaluationTypes : []).map((t) => (
                       <option key={t.id} value={t.id}>
@@ -1170,7 +1199,7 @@ export default function FormsBuilderPage() {
                   value={formName}
                   onChange={(e) => setFormName(e.target.value)}
                   placeholder="e.g. Annual 360 Leadership & Performance Review"
-                  className="w-full px-3 py-2 bg-muted/50 border border-border rounded-xl text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-blue-600"
+                  className="w-full px-3 py-2 bg-muted/50 border border-border rounded-xl text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-emerald-700"
                 />
               </div>
 
@@ -1182,7 +1211,7 @@ export default function FormsBuilderPage() {
                   <select
                     value={formScaleId}
                     onChange={(e) => setFormScaleId(e.target.value ? Number(e.target.value) : "")}
-                    className="w-full px-3 py-2 bg-muted/50 border border-border rounded-xl text-foreground focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className="w-full px-3 py-2 bg-muted/50 border border-border rounded-xl text-foreground focus:outline-none focus:ring-2 focus:ring-emerald-700"
                   >
                     <option value="">None / Custom per question</option>
                     {(Array.isArray(scales) ? scales : []).map((s) => (
@@ -1202,7 +1231,7 @@ export default function FormsBuilderPage() {
                     step="0.01"
                     value={formTotalWeight}
                     onChange={(e) => setFormTotalWeight(e.target.value)}
-                    className="w-full px-3 py-2 bg-muted/50 border border-border rounded-xl text-foreground focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className="w-full px-3 py-2 bg-muted/50 border border-border rounded-xl text-foreground focus:outline-none focus:ring-2 focus:ring-emerald-700"
                   />
                 </div>
               </div>
@@ -1214,13 +1243,13 @@ export default function FormsBuilderPage() {
                   value={formDescription}
                   onChange={(e) => setFormDescription(e.target.value)}
                   placeholder="Form objectives, evaluation guidelines, and criteria..."
-                  className="w-full px-3 py-2 bg-muted/50 border border-border rounded-xl text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-blue-600"
+                  className="w-full px-3 py-2 bg-muted/50 border border-border rounded-xl text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-emerald-700"
                 />
               </div>
 
-              <div className="p-3 rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-900/40 flex items-start gap-2.5">
-                <CheckCircle className="w-4 h-4 text-blue-600 mt-0.5 shrink-0" />
-                <p className="text-[11px] text-blue-700 dark:text-blue-300">
+              <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900/40 flex items-start gap-2.5">
+                <CheckCircle className="w-4 h-4 text-emerald-700 mt-0.5 shrink-0" />
+                <p className="text-[11px] text-emerald-800 dark:text-emerald-300">
                   New forms are initialized clean in <strong>DRAFT</strong> status without any default questions. You can add your custom sections and questions freely.
                 </p>
               </div>
@@ -1236,7 +1265,7 @@ export default function FormsBuilderPage() {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-medium transition-colors disabled:opacity-50"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-medium transition-colors disabled:opacity-50"
                 >
                   {isSubmitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                   <span>Create Template</span>
@@ -1274,7 +1303,7 @@ export default function FormsBuilderPage() {
                   value={sectionTitle}
                   onChange={(e) => setSectionTitle(e.target.value)}
                   placeholder="e.g. Core Competencies & Execution"
-                  className="w-full px-3 py-2 bg-muted/50 border border-border rounded-xl text-foreground focus:outline-none focus:ring-2 focus:ring-blue-600"
+                  className="w-full px-3 py-2 bg-muted/50 border border-border rounded-xl text-foreground focus:outline-none focus:ring-2 focus:ring-emerald-700"
                 />
               </div>
 
@@ -1287,7 +1316,7 @@ export default function FormsBuilderPage() {
                   value={sectionTitleKm}
                   onChange={(e) => setSectionTitleKm(e.target.value)}
                   placeholder="e.g. សមត្ថភាពស្នូល និងការអនុវត្តការងារ"
-                  className="w-full px-3 py-2 bg-muted/50 border border-border rounded-xl text-foreground focus:outline-none focus:ring-2 focus:ring-blue-600 font-khmer"
+                  className="w-full px-3 py-2 bg-muted/50 border border-border rounded-xl text-foreground focus:outline-none focus:ring-2 focus:ring-emerald-700 font-khmer"
                 />
               </div>
 
@@ -1299,7 +1328,7 @@ export default function FormsBuilderPage() {
                   required
                   value={sectionWeight}
                   onChange={(e) => setSectionWeight(e.target.value)}
-                  className="w-full px-3 py-2 bg-muted/50 border border-border rounded-xl text-foreground focus:outline-none focus:ring-2 focus:ring-blue-600"
+                  className="w-full px-3 py-2 bg-muted/50 border border-border rounded-xl text-foreground focus:outline-none focus:ring-2 focus:ring-emerald-700"
                 />
               </div>
 
@@ -1310,7 +1339,7 @@ export default function FormsBuilderPage() {
                   value={sectionDescription}
                   onChange={(e) => setSectionDescription(e.target.value)}
                   placeholder="Section guidance for evaluators..."
-                  className="w-full px-3 py-2 bg-muted/50 border border-border rounded-xl text-foreground focus:outline-none focus:ring-2 focus:ring-blue-600"
+                  className="w-full px-3 py-2 bg-muted/50 border border-border rounded-xl text-foreground focus:outline-none focus:ring-2 focus:ring-emerald-700"
                 />
               </div>
 
@@ -1325,7 +1354,7 @@ export default function FormsBuilderPage() {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-medium transition-colors disabled:opacity-50"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-medium transition-colors disabled:opacity-50"
                 >
                   {isSubmitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                   <span>Add Section</span>
@@ -1361,7 +1390,7 @@ export default function FormsBuilderPage() {
                   value={questionText}
                   onChange={(e) => setQuestionText(e.target.value)}
                   placeholder="e.g. Demonstrates proactive initiative and teamwork"
-                  className="w-full px-3 py-2 bg-muted/50 border border-border rounded-xl text-foreground focus:outline-none focus:ring-2 focus:ring-blue-600"
+                  className="w-full px-3 py-2 bg-muted/50 border border-border rounded-xl text-foreground focus:outline-none focus:ring-2 focus:ring-emerald-700"
                 />
               </div>
 
@@ -1374,7 +1403,7 @@ export default function FormsBuilderPage() {
                   value={questionTextKm}
                   onChange={(e) => setQuestionTextKm(e.target.value)}
                   placeholder="e.g. បង្ហាញគំនិតផ្តួចផ្តើម និងការសហការជាក្រុម"
-                  className="w-full px-3 py-2 bg-muted/50 border border-border rounded-xl text-foreground focus:outline-none focus:ring-2 focus:ring-blue-600 font-khmer"
+                  className="w-full px-3 py-2 bg-muted/50 border border-border rounded-xl text-foreground focus:outline-none focus:ring-2 focus:ring-emerald-700 font-khmer"
                 />
               </div>
 
@@ -1384,7 +1413,7 @@ export default function FormsBuilderPage() {
                   <select
                     value={questionType}
                     onChange={(e) => handleQuestionTypeChange(e.target.value)}
-                    className="w-full px-3 py-2 bg-muted/50 border border-border rounded-xl text-foreground focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className="w-full px-3 py-2 bg-muted/50 border border-border rounded-xl text-foreground focus:outline-none focus:ring-2 focus:ring-emerald-700"
                   >
                     <option value="RATING">Rating Scale</option>
                     <option value="TEXT">Open Text</option>
@@ -1401,7 +1430,7 @@ export default function FormsBuilderPage() {
                     step="0.01"
                     value={questionWeight}
                     onChange={(e) => setQuestionWeight(e.target.value)}
-                    className="w-full px-3 py-2 bg-muted/50 border border-border rounded-xl text-foreground focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className="w-full px-3 py-2 bg-muted/50 border border-border rounded-xl text-foreground focus:outline-none focus:ring-2 focus:ring-emerald-700"
                   />
                 </div>
               </div>
@@ -1412,7 +1441,7 @@ export default function FormsBuilderPage() {
                   <select
                     value={questionScaleId}
                     onChange={(e) => setQuestionScaleId(e.target.value ? Number(e.target.value) : "")}
-                    className="w-full px-3 py-2 bg-muted/50 border border-border rounded-xl text-foreground focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className="w-full px-3 py-2 bg-muted/50 border border-border rounded-xl text-foreground focus:outline-none focus:ring-2 focus:ring-emerald-700"
                   >
                     <option value="">Use Form Default Scale</option>
                     {(Array.isArray(scales) ? scales : []).map((s) => (
@@ -1436,7 +1465,7 @@ export default function FormsBuilderPage() {
                           )}
                           <span className="text-red-500 ml-1">*</span>
                         </label>
-                        <span className="px-1.5 py-0.5 rounded bg-blue-100 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 font-mono text-[10px] font-semibold">
+                        <span className="px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 font-mono text-[10px] font-semibold">
                           {questionOptions.length} {t("choices", "ជម្រើស")}
                         </span>
                       </div>
@@ -1448,7 +1477,7 @@ export default function FormsBuilderPage() {
                     <button
                       type="button"
                       onClick={handleAddOption}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs shadow-sm transition-colors"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs shadow-sm transition-colors"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       <span>Add Option</span>
@@ -1461,28 +1490,28 @@ export default function FormsBuilderPage() {
                     <button
                       type="button"
                       onClick={() => applyOptionPreset("abcd")}
-                      className="px-2 py-0.5 rounded-lg bg-card border border-border hover:border-blue-500 text-foreground transition-colors font-medium text-[11px]"
+                      className="px-2 py-0.5 rounded-lg bg-card border border-border hover:border-emerald-500 text-foreground transition-colors font-medium text-[11px]"
                     >
                       A / B / C / D
                     </button>
                     <button
                       type="button"
                       onClick={() => applyOptionPreset("yes_no_maybe")}
-                      className="px-2 py-0.5 rounded-lg bg-card border border-border hover:border-blue-500 text-foreground transition-colors font-medium text-[11px]"
+                      className="px-2 py-0.5 rounded-lg bg-card border border-border hover:border-emerald-500 text-foreground transition-colors font-medium text-[11px]"
                     >
                       Yes / No / Unsure
                     </button>
                     <button
                       type="button"
                       onClick={() => applyOptionPreset("satisfaction")}
-                      className="px-2 py-0.5 rounded-lg bg-card border border-border hover:border-blue-500 text-foreground transition-colors font-medium text-[11px]"
+                      className="px-2 py-0.5 rounded-lg bg-card border border-border hover:border-emerald-500 text-foreground transition-colors font-medium text-[11px]"
                     >
                       5-Level Agreement
                     </button>
                     <button
                       type="button"
                       onClick={() => applyOptionPreset("rating4")}
-                      className="px-2 py-0.5 rounded-lg bg-card border border-border hover:border-blue-500 text-foreground transition-colors font-medium text-[11px]"
+                      className="px-2 py-0.5 rounded-lg bg-card border border-border hover:border-emerald-500 text-foreground transition-colors font-medium text-[11px]"
                     >
                       Performance (4-Level)
                     </button>
@@ -1496,7 +1525,7 @@ export default function FormsBuilderPage() {
                         className="p-2.5 rounded-xl bg-card border border-border/80 space-y-2 hover:border-border transition-colors"
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <span className="w-5 h-5 rounded-full bg-blue-600/10 text-blue-600 text-[10px] font-bold flex items-center justify-center shrink-0">
+                          <span className="w-5 h-5 rounded-full bg-emerald-600/10 text-emerald-700 text-[10px] font-bold flex items-center justify-center shrink-0">
                             {idx + 1}
                           </span>
                           <div className="flex-1 grid grid-cols-1 sm:grid-cols-12 gap-2">
@@ -1507,7 +1536,7 @@ export default function FormsBuilderPage() {
                                 value={opt.label}
                                 onChange={(e) => handleOptionChange(idx, "label", e.target.value)}
                                 placeholder={`Choice ${idx + 1} English label *`}
-                                className="w-full px-2.5 py-1.5 bg-muted/50 border border-border rounded-lg text-foreground text-xs focus:outline-none focus:ring-1 focus:ring-blue-600"
+                                className="w-full px-2.5 py-1.5 bg-muted/50 border border-border rounded-lg text-foreground text-xs focus:outline-none focus:ring-1 focus:ring-emerald-700"
                               />
                             </div>
                             <div className="sm:col-span-4">
@@ -1516,7 +1545,7 @@ export default function FormsBuilderPage() {
                                 value={opt.label_km || ""}
                                 onChange={(e) => handleOptionChange(idx, "label_km", e.target.value)}
                                 placeholder="ជម្រើសជាភាសាខ្មែរ"
-                                className="w-full px-2.5 py-1.5 bg-muted/50 border border-border rounded-lg text-foreground text-xs font-khmer focus:outline-none focus:ring-1 focus:ring-blue-600"
+                                className="w-full px-2.5 py-1.5 bg-muted/50 border border-border rounded-lg text-foreground text-xs font-khmer focus:outline-none focus:ring-1 focus:ring-emerald-700"
                               />
                             </div>
                             <div className="sm:col-span-2">
@@ -1527,7 +1556,7 @@ export default function FormsBuilderPage() {
                                 onChange={(e) => handleOptionChange(idx, "score_value", Number(e.target.value))}
                                 placeholder="Points"
                                 title="Score value in points"
-                                className="w-full px-2 py-1.5 bg-muted/50 border border-border rounded-lg text-foreground text-xs text-center font-mono focus:outline-none focus:ring-1 focus:ring-blue-600"
+                                className="w-full px-2 py-1.5 bg-muted/50 border border-border rounded-lg text-foreground text-xs text-center font-mono focus:outline-none focus:ring-1 focus:ring-emerald-700"
                               />
                             </div>
                           </div>
@@ -1552,7 +1581,7 @@ export default function FormsBuilderPage() {
                 <select
                   value={questionCompetencyId}
                   onChange={(e) => setQuestionCompetencyId(e.target.value ? Number(e.target.value) : "")}
-                  className="w-full px-3 py-2 bg-muted/50 border border-border rounded-xl text-foreground focus:outline-none focus:ring-2 focus:ring-blue-600"
+                  className="w-full px-3 py-2 bg-muted/50 border border-border rounded-xl text-foreground focus:outline-none focus:ring-2 focus:ring-emerald-700"
                 >
                   <option value="">None (General Question)</option>
                   {(Array.isArray(competencies) ? competencies : []).map((c) => (
@@ -1569,7 +1598,7 @@ export default function FormsBuilderPage() {
                     type="checkbox"
                     checked={questionRequired}
                     onChange={(e) => setQuestionRequired(e.target.checked)}
-                    className="rounded border-border text-blue-600 focus:ring-blue-600"
+                    className="rounded border-border text-emerald-700 focus:ring-emerald-700"
                   />
                   <span className="font-medium text-foreground">Required Question</span>
                 </label>
@@ -1579,7 +1608,7 @@ export default function FormsBuilderPage() {
                     type="checkbox"
                     checked={questionScored}
                     onChange={(e) => setQuestionScored(e.target.checked)}
-                    className="rounded border-border text-blue-600 focus:ring-blue-600"
+                    className="rounded border-border text-emerald-700 focus:ring-emerald-700"
                   />
                   <span className="font-medium text-foreground">Include in Scoring</span>
                 </label>
@@ -1596,7 +1625,7 @@ export default function FormsBuilderPage() {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-medium transition-colors disabled:opacity-50"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-medium transition-colors disabled:opacity-50"
                 >
                   {isSubmitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                   <span>Add Question</span>
@@ -1612,7 +1641,7 @@ export default function FormsBuilderPage() {
           <div className="bg-card rounded-3xl max-w-lg w-full p-6 border border-border shadow-2xl space-y-5 animate-in fade-in zoom-in-95 duration-150">
             <div className="flex items-center justify-between pb-3 border-b border-border">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-blue-600/10 text-blue-600 flex items-center justify-center">
+                <div className="w-9 h-9 rounded-xl bg-emerald-600/10 text-emerald-700 flex items-center justify-center">
                   <Share2 className="w-5 h-5" />
                 </div>
                 <div>
@@ -1629,8 +1658,8 @@ export default function FormsBuilderPage() {
             </div>
 
             <div className="space-y-4 text-xs">
-              <div className="p-3.5 rounded-2xl bg-blue-50/60 dark:bg-blue-950/30 border border-blue-200/60 dark:border-blue-900/40 space-y-1.5 text-slate-700 dark:text-slate-300">
-                <p className="font-semibold text-blue-700 dark:text-blue-300 flex items-center gap-1.5">
+              <div className="p-3.5 rounded-2xl bg-emerald-50/60 dark:bg-emerald-950/30 border border-emerald-200/60 dark:border-emerald-900/40 space-y-1.5 text-slate-700 dark:text-slate-300">
+                <p className="font-semibold text-emerald-800 dark:text-emerald-300 flex items-center gap-1.5">
                   <CheckCircle className="w-4 h-4 text-emerald-500" />
                   <span>Available for Guests & Authenticated Users</span>
                 </p>
@@ -1657,7 +1686,7 @@ export default function FormsBuilderPage() {
                       navigator.clipboard.writeText(url);
                       toast.success("Public link copied to clipboard!");
                     }}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-medium text-xs transition-colors shadow-sm"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-xs transition-colors shadow-sm"
                   >
                     <Copy className="w-3.5 h-3.5" />
                     <span>Copy</span>
@@ -1699,7 +1728,7 @@ export default function FormsBuilderPage() {
                   }}
                   className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-accent hover:bg-accent/80 text-foreground font-semibold text-xs transition-colors"
                 >
-                  <ExternalLink className="w-3.5 h-3.5 text-blue-600" />
+                  <ExternalLink className="w-3.5 h-3.5 text-emerald-700" />
                   <span>Open Live Form Runner</span>
                 </button>
               </div>

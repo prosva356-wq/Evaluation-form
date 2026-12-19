@@ -38,7 +38,7 @@ export function UserAvatar({ userId, name = "U", className, size = 36, timestamp
       style={{ width: size, height: size }}
       className={cn(
         "relative rounded-full overflow-hidden flex items-center justify-center font-semibold text-xs shrink-0 select-none",
-        "bg-gradient-to-tr from-blue-600 to-indigo-600 text-white shadow-sm ring-1 ring-border/20",
+        "bg-[#A3E635] text-[#0F2E24] shadow-sm ring-1 ring-border/20",
         className
       )}
     >

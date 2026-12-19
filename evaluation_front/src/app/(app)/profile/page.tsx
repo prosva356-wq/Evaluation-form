@@ -42,7 +42,8 @@ import {
   Tooltip,
 } from "recharts";
 import { toast } from "sonner";
-import { useAuth } from "@/app/providers";
+import { useAuth, useLanguage } from "@/app/providers";
+import { getUserDisplayName, getUserRoleLabel } from "@/lib/auth";
 import { UserAvatar } from "@/components/ui/avatar";
 
 interface UserDataReport {
@@ -134,6 +135,7 @@ interface UserDataReport {
 export default function ProfilePage() {
   const router = useRouter();
   const { user, refreshUser } = useAuth();
+  const { locale } = useLanguage();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [activeTab, setActiveTab] = useState<"REPORT" | "FORMS" | "EVALUATIONS" | "SETTINGS">("REPORT");
@@ -337,13 +339,16 @@ export default function ProfilePage() {
   if (loading) {
     return (
       <div className="min-h-[500px] flex flex-col items-center justify-center gap-3">
-        <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
+        <Loader2 className="w-8 h-8 animate-spin text-emerald-600" />
         <p className="text-sm text-muted-foreground font-medium">Loading profile and evaluation data...</p>
       </div>
     );
   }
 
   const u = reportData?.user || (user as any);
+  const identity = user ?? reportData?.user;
+  const displayName = getUserDisplayName(identity);
+  const roleLabel = getUserRoleLabel(identity, locale);
   const metrics = reportData?.metrics || {
     average_received_score: null,
     total_results: 0,
@@ -364,21 +369,21 @@ export default function ProfilePage() {
       />
 
       {/* Header Profile Card */}
-      <div className="bg-card border border-border rounded-3xl p-6 sm:p-8 shadow-sm relative overflow-hidden">
+      <div className="bg-card border border-border rounded-2xl p-6 sm:p-8 shadow-sm relative overflow-hidden">
         {/* Subtle decorative background gradient */}
-        <div className="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 rounded-full bg-blue-500/10 blur-3xl pointer-events-none" />
+        <div className="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 rounded-full bg-emerald-500/10 blur-3xl pointer-events-none" />
 
-        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 relative z-10">
+        <div className="flex flex-col xl:flex-row items-start xl:items-center justify-between gap-6 relative z-10">
           {/* Avatar and Basic User Details */}
           <div className="flex flex-col sm:flex-row items-center sm:items-start md:items-center gap-5 text-center sm:text-left">
             <div className="relative group shrink-0">
               <UserAvatar
                 key={avatarTimestamp}
-                userId={u?.id}
-                name={u?.full_name || u?.username}
+                userId={user?.id ?? u?.id}
+                name={displayName}
                 size={88}
                 timestamp={avatarTimestamp}
-                className="ring-4 ring-blue-500/20 shadow-md text-2xl font-bold"
+                className="ring-4 ring-emerald-500/20 shadow-md text-2xl font-bold"
               />
               <button
                 onClick={() => fileInputRef.current?.click()}
@@ -399,11 +404,11 @@ export default function ProfilePage() {
 
             <div>
               <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
-                <h1 className="text-2xl font-bold text-foreground tracking-tight">
-                  {u?.full_name || u?.username}
+                <h1 className="text-2xl font-bold text-foreground tracking-tight break-words">
+                  {displayName}
                 </h1>
                 {u?.employee_code && (
-                  <span className="px-2 py-0.5 rounded-full bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300 font-mono text-xs font-semibold">
+                  <span className="px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 font-mono text-xs font-semibold">
                     {u.employee_code}
                   </span>
                 )}
@@ -414,7 +419,7 @@ export default function ProfilePage() {
 
               <p className="text-xs text-muted-foreground mt-1 flex flex-wrap items-center justify-center sm:justify-start gap-3">
                 <span className="flex items-center gap-1">
-                  <Mail className="w-3.5 h-3.5 text-blue-500" />
+                  <Mail className="w-3.5 h-3.5 text-emerald-600" />
                   {u?.email}
                 </span>
                 {u?.phone && (
@@ -433,29 +438,20 @@ export default function ProfilePage() {
                 </span>
               </p>
 
-              {/* Roles Badges */}
+              {/* Account role */}
               <div className="flex flex-wrap items-center justify-center sm:justify-start gap-1.5 mt-2.5">
-                {u?.roles && u.roles.length > 0 ? (
-                  u.roles.map((r: string) => (
-                    <span
-                      key={r}
-                      className="px-2 py-0.5 rounded-md bg-accent text-accent-foreground text-[11px] font-medium"
-                    >
-                      {r}
-                    </span>
-                  ))
-                ) : (
-                  <span className="text-xs text-muted-foreground italic">Standard User</span>
-                )}
+                <span className="px-2 py-0.5 rounded-md bg-accent text-accent-foreground text-[11px] font-medium">
+                  {roleLabel}
+                </span>
               </div>
             </div>
           </div>
 
           {/* Quick Metrics Cards */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 w-full md:w-auto shrink-0">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 w-full xl:w-auto shrink-0">
             <div className="bg-accent/40 rounded-2xl p-3 text-center border border-border/50">
               <span className="text-[11px] text-muted-foreground font-medium block">Avg Received</span>
-              <span className="text-lg font-bold text-blue-600 dark:text-blue-400">
+              <span className="text-lg font-bold text-emerald-700 dark:text-emerald-400">
                 {metrics.average_received_score !== null ? `${metrics.average_received_score}` : "N/A"}
               </span>
             </div>
@@ -469,7 +465,7 @@ export default function ProfilePage() {
             </div>
             <div className="bg-accent/40 rounded-2xl p-3 text-center border border-border/50">
               <span className="text-[11px] text-muted-foreground font-medium block">My Forms</span>
-              <span className="text-lg font-bold text-emerald-600 dark:text-emerald-400">
+              <span className="text-lg font-bold text-emerald-700 dark:text-emerald-400">
                 {metrics.total_forms_created}
               </span>
             </div>
@@ -484,7 +480,7 @@ export default function ProfilePage() {
           </div>
           <Link
             href="/admin/forms"
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-medium text-xs shadow-sm transition-all"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#0F2E24] hover:bg-[#1E4D3D] text-white font-medium text-xs shadow-sm transition-all"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Create New Form</span>
@@ -496,9 +492,9 @@ export default function ProfilePage() {
       <div className="flex items-center gap-2 border-b border-border pb-px overflow-x-auto">
         <button
           onClick={() => setActiveTab("REPORT")}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-t-xl text-xs font-semibold border-b-2 transition-all whitespace-nowrap ${
+          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold border-b-2 transition-all whitespace-nowrap ${
             activeTab === "REPORT"
-              ? "border-blue-600 text-blue-600 dark:text-blue-400 bg-blue-50/50 dark:bg-blue-950/20"
+              ? "border-emerald-600 text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/30"
               : "border-transparent text-muted-foreground hover:text-foreground hover:bg-accent/40"
           }`}
         >
@@ -508,9 +504,9 @@ export default function ProfilePage() {
 
         <button
           onClick={() => setActiveTab("FORMS")}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-t-xl text-xs font-semibold border-b-2 transition-all whitespace-nowrap ${
+          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold border-b-2 transition-all whitespace-nowrap ${
             activeTab === "FORMS"
-              ? "border-blue-600 text-blue-600 dark:text-blue-400 bg-blue-50/50 dark:bg-blue-950/20"
+              ? "border-emerald-600 text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/30"
               : "border-transparent text-muted-foreground hover:text-foreground hover:bg-accent/40"
           }`}
         >
@@ -520,9 +516,9 @@ export default function ProfilePage() {
 
         <button
           onClick={() => setActiveTab("EVALUATIONS")}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-t-xl text-xs font-semibold border-b-2 transition-all whitespace-nowrap ${
+          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold border-b-2 transition-all whitespace-nowrap ${
             activeTab === "EVALUATIONS"
-              ? "border-blue-600 text-blue-600 dark:text-blue-400 bg-blue-50/50 dark:bg-blue-950/20"
+              ? "border-emerald-600 text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/30"
               : "border-transparent text-muted-foreground hover:text-foreground hover:bg-accent/40"
           }`}
         >
@@ -532,9 +528,9 @@ export default function ProfilePage() {
 
         <button
           onClick={() => setActiveTab("SETTINGS")}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-t-xl text-xs font-semibold border-b-2 transition-all whitespace-nowrap ${
+          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold border-b-2 transition-all whitespace-nowrap ${
             activeTab === "SETTINGS"
-              ? "border-blue-600 text-blue-600 dark:text-blue-400 bg-blue-50/50 dark:bg-blue-950/20"
+              ? "border-emerald-600 text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/30"
               : "border-transparent text-muted-foreground hover:text-foreground hover:bg-accent/40"
           }`}
         >
@@ -549,11 +545,11 @@ export default function ProfilePage() {
           {/* Top Section: Radar Chart and Summary Cards */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {/* Competency Radar Chart */}
-            <div className="lg:col-span-2 bg-card border border-border rounded-3xl p-6 shadow-sm">
+            <div className="lg:col-span-2 bg-card border border-border rounded-2xl p-6 shadow-sm">
               <div className="flex items-center justify-between mb-4">
                 <div>
                   <h3 className="text-base font-bold text-foreground flex items-center gap-2">
-                    <BarChart3 className="w-4 h-4 text-blue-600" />
+                    <BarChart3 className="w-4 h-4 text-emerald-700" />
                     <span>Competency & Performance Profile</span>
                   </h3>
                   <p className="text-xs text-muted-foreground mt-0.5">
@@ -566,22 +562,22 @@ export default function ProfilePage() {
                 <div className="h-[280px] w-full">
                   <ResponsiveContainer width="100%" height="100%">
                     <RadarChart data={reportData.competency_radar} margin={{ top: 10, right: 20, bottom: 10, left: 20 }}>
-                      <PolarGrid stroke="#94a3b8" strokeDasharray="3 3" opacity={0.3} />
-                      <PolarAngleAxis dataKey="competency" tick={{ fill: "#64748b", fontSize: 11 }} />
-                      <PolarRadiusAxis angle={30} domain={[0, "auto"]} tick={{ fill: "#94a3b8", fontSize: 10 }} />
+                      <PolarGrid stroke="#94a3b8" strokeDasharray="3 3" opacity={0.45} />
+                      <PolarAngleAxis dataKey="competency" tick={{ fill: "#475569", fontSize: 12 }} />
+                      <PolarRadiusAxis angle={30} domain={[0, "auto"]} tick={{ fill: "#64748b", fontSize: 11 }} />
                       <Radar
                         name="Competency Score"
                         dataKey="score"
-                        stroke="#2563eb"
-                        fill="#3b82f6"
-                        fillOpacity={0.45}
+                        stroke="#15803d"
+                        fill="#A3E635"
+                        fillOpacity={0.32}
                       />
                       <Tooltip
                         contentStyle={{
-                          backgroundColor: "#0f172a",
+                          backgroundColor: "#ffffff",
                           borderRadius: "12px",
-                          border: "none",
-                          color: "#fff",
+                          border: "1px solid #e2e8f0",
+                          color: "#0f172a",
                           fontSize: "12px",
                         }}
                       />
@@ -612,19 +608,19 @@ export default function ProfilePage() {
             </div>
 
             {/* Performance Summary Card */}
-            <div className="bg-card border border-border rounded-3xl p-6 shadow-sm flex flex-col justify-between">
+            <div className="bg-card border border-border rounded-2xl p-6 shadow-sm flex flex-col justify-between">
               <div>
                 <h3 className="text-base font-bold text-foreground flex items-center gap-2 mb-4">
-                  <Award className="w-4 h-4 text-amber-500" />
+                  <Award className="w-4 h-4 text-emerald-700" />
                   <span>Evaluation Status</span>
                 </h3>
 
                 <div className="space-y-4">
-                  <div className="bg-blue-50/60 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-900/50 rounded-2xl p-4 text-center">
-                    <span className="text-xs text-blue-700 dark:text-blue-300 font-semibold block uppercase tracking-wider">
+                  <div className="bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/50 rounded-2xl p-4 text-center">
+                    <span className="text-xs text-emerald-800 dark:text-emerald-300 font-semibold block uppercase tracking-wider">
                       Overall Performance Score
                     </span>
-                    <span className="text-4xl font-extrabold text-blue-600 dark:text-blue-400 mt-2 block">
+                    <span className="text-4xl font-extrabold text-emerald-800 dark:text-emerald-300 mt-2 block tabular-nums">
                       {metrics.average_received_score !== null ? metrics.average_received_score : "—"}
                     </span>
                     <span className="text-[11px] text-muted-foreground mt-1 block">
@@ -634,12 +630,18 @@ export default function ProfilePage() {
 
                   <div className="grid grid-cols-2 gap-3">
                     <div className="bg-accent/30 rounded-xl p-3 border border-border/50 text-center">
+                      <span className="mx-auto mb-2 flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
+                        <ClipboardList className="h-4 w-4" />
+                      </span>
                       <span className="text-[11px] text-muted-foreground block">Cycles Assessed</span>
                       <span className="text-xl font-bold text-foreground mt-0.5 block">
                         {reportData?.evaluation_results?.length || 0}
                       </span>
                     </div>
                     <div className="bg-accent/30 rounded-xl p-3 border border-border/50 text-center">
+                      <span className="mx-auto mb-2 flex h-8 w-8 items-center justify-center rounded-xl bg-lime-100 text-lime-800 dark:bg-lime-950 dark:text-lime-300">
+                        <MessageSquare className="h-4 w-4" />
+                      </span>
                       <span className="text-[11px] text-muted-foreground block">Feedback Comments</span>
                       <span className="text-xl font-bold text-foreground mt-0.5 block">
                         {reportData?.feedback_received?.length || 0}
@@ -670,9 +672,9 @@ export default function ProfilePage() {
           </div>
 
           {/* Evaluations Received / Results History Table */}
-          <div className="bg-card border border-border rounded-3xl p-6 shadow-sm">
+          <div className="bg-card border border-border rounded-2xl p-6 shadow-sm">
             <h3 className="text-base font-bold text-foreground flex items-center gap-2 mb-4">
-              <ClipboardList className="w-4 h-4 text-blue-600" />
+              <ClipboardList className="w-4 h-4 text-emerald-700" />
               <span>Evaluation Cycle Results</span>
             </h3>
 
@@ -697,12 +699,12 @@ export default function ProfilePage() {
                         <td className="py-3.5 px-4 font-semibold text-foreground">
                           {r.cycle_name || `Cycle #${r.cycle_id}`}
                         </td>
-                        <td className="py-3.5 px-4 font-bold text-blue-600 dark:text-blue-400">
+                        <td className="py-3.5 px-4 font-bold text-emerald-700 dark:text-emerald-400">
                           {r.final_score !== null ? r.final_score : "—"}
                         </td>
                         <td className="py-3.5 px-4">
                           {r.final_grade ? (
-                            <span className="px-2 py-0.5 rounded-md bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300 font-bold">
+                            <span className="px-2 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 font-bold">
                               {r.final_grade}
                             </span>
                           ) : (
@@ -719,7 +721,7 @@ export default function ProfilePage() {
                               r.status === "PUBLISHED"
                                 ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300"
                                 : r.status === "APPROVED"
-                                ? "bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300"
+                                ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
                                 : "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300"
                             }`}
                           >
@@ -736,7 +738,7 @@ export default function ProfilePage() {
                         <td className="py-3.5 px-4 text-right">
                           <Link
                             href={`/my-results`}
-                            className="inline-flex items-center gap-1 text-blue-600 hover:text-blue-500 font-semibold"
+                            className="inline-flex items-center gap-1 text-emerald-700 hover:text-emerald-800 font-semibold"
                           >
                             <span>View</span>
                             <ChevronRight className="w-3.5 h-3.5" />
@@ -755,7 +757,7 @@ export default function ProfilePage() {
           </div>
 
           {/* Feedback & Comments Received Wall */}
-          <div className="bg-card border border-border rounded-3xl p-6 shadow-sm">
+          <div className="bg-card border border-border rounded-2xl p-6 shadow-sm">
             <h3 className="text-base font-bold text-foreground flex items-center gap-2 mb-4">
               <MessageSquare className="w-4 h-4 text-emerald-600" />
               <span>Feedback & Qualitative Highlights Received</span>
@@ -771,7 +773,7 @@ export default function ProfilePage() {
                     <div>
                       <div className="flex items-center justify-between text-[11px] text-muted-foreground mb-2">
                         <span className="font-semibold text-foreground">{f.form_name}</span>
-                        <span className="px-2 py-0.5 rounded bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300 font-medium">
+                        <span className="px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 font-medium">
                           {f.relationship_type}
                         </span>
                       </div>
@@ -836,10 +838,10 @@ export default function ProfilePage() {
       {/* Tab 2: My Created Forms */}
       {activeTab === "FORMS" && (
         <div className="space-y-6">
-          <div className="bg-blue-50/50 dark:bg-blue-950/20 border border-blue-200/70 dark:border-blue-900/50 rounded-3xl p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="bg-emerald-50/70 dark:bg-emerald-950/20 border border-emerald-200/70 dark:border-emerald-900/50 rounded-2xl p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div>
               <h3 className="text-base font-bold text-foreground flex items-center gap-2">
-                <FileSpreadsheet className="w-5 h-5 text-blue-600" />
+                <FileSpreadsheet className="w-5 h-5 text-emerald-700" />
                 <span>My Created Evaluation & Survey Forms</span>
               </h3>
               <p className="text-xs text-muted-foreground mt-1 max-w-xl">
@@ -848,24 +850,24 @@ export default function ProfilePage() {
             </div>
             <Link
               href="/admin/forms"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs shadow-md shadow-blue-500/20 transition-all shrink-0"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0F2E24] hover:bg-[#1E4D3D] text-white font-semibold text-xs shadow-sm transition-all shrink-0"
             >
               <Plus className="w-4 h-4" />
               <span>Create New Form</span>
             </Link>
           </div>
 
-          <div className="bg-card border border-border rounded-3xl p-6 shadow-sm">
+          <div className="bg-card border border-border rounded-2xl p-6 shadow-sm">
             {reportData?.created_forms && reportData.created_forms.length > 0 ? (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                 {reportData.created_forms.map((f) => (
                   <div
                     key={f.id}
-                    className="bg-accent/20 border border-border rounded-2xl p-5 flex flex-col justify-between hover:border-blue-500/50 transition-colors shadow-sm"
+                    className="bg-accent/20 border border-border rounded-2xl p-5 flex flex-col justify-between hover:border-emerald-400 transition-colors shadow-sm"
                   >
                     <div>
                       <div className="flex items-center justify-between gap-2 mb-2">
-                        <span className="font-mono text-[11px] font-bold text-blue-600 dark:text-blue-400 bg-blue-100 dark:bg-blue-950 px-2 py-0.5 rounded">
+                        <span className="font-mono text-[11px] font-bold text-emerald-800 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-950 px-2 py-0.5 rounded">
                           {f.code}
                         </span>
                         <span
@@ -897,7 +899,7 @@ export default function ProfilePage() {
                         </div>
                         <div>
                           <span className="text-[10px] text-muted-foreground block">Avg Score</span>
-                          <span className="text-sm font-bold text-blue-600 dark:text-blue-400">
+                          <span className="text-sm font-bold text-emerald-700 dark:text-emerald-400">
                             {f.average_score !== null ? f.average_score : "—"}
                           </span>
                         </div>
@@ -911,7 +913,7 @@ export default function ProfilePage() {
                           className="flex-1 flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-lg bg-accent hover:bg-accent/80 text-foreground text-xs font-medium transition-colors"
                           title="Copy public link to share"
                         >
-                          <Copy className="w-3.5 h-3.5 text-blue-500" />
+                          <Copy className="w-3.5 h-3.5 text-emerald-700" />
                           <span>Copy Link</span>
                         </button>
                         <Link
@@ -927,7 +929,7 @@ export default function ProfilePage() {
                       <div className="flex items-center gap-2">
                         <Link
                           href={`/reports/forms/${f.id}`}
-                          className="flex-1 flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-lg bg-blue-50 dark:bg-blue-950/40 hover:bg-blue-100 text-blue-700 dark:text-blue-300 text-xs font-medium transition-colors"
+                          className="flex-1 flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 hover:bg-emerald-100 text-emerald-800 dark:text-emerald-300 text-xs font-medium transition-colors"
                         >
                           <BarChart3 className="w-3.5 h-3.5" />
                           <span>View Report</span>
@@ -953,7 +955,7 @@ export default function ProfilePage() {
                 </p>
                 <Link
                   href="/admin/forms"
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-medium text-xs shadow-sm transition-all"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#0F2E24] hover:bg-[#1E4D3D] text-white font-medium text-xs shadow-sm transition-all"
                 >
                   <Plus className="w-4 h-4" />
                   <span>Build Your First Form</span>
@@ -967,18 +969,18 @@ export default function ProfilePage() {
       {/* Tab 3: Evaluator Activity */}
       {activeTab === "EVALUATIONS" && (
         <div className="space-y-6">
-          <div className="bg-card border border-border rounded-3xl p-6 shadow-sm">
+          <div className="bg-card border border-border rounded-2xl p-6 shadow-sm">
             <div className="flex items-center justify-between mb-4">
               <div>
                 <h3 className="text-base font-bold text-foreground flex items-center gap-2">
-                  <ClipboardList className="w-4 h-4 text-blue-600" />
+                  <ClipboardList className="w-4 h-4 text-emerald-700" />
                   <span>Completed Evaluator Assignments</span>
                 </h3>
                 <p className="text-xs text-muted-foreground mt-0.5">
                   Records of evaluation duties you have successfully submitted as an evaluator
                 </p>
               </div>
-              <span className="text-xs font-semibold px-3 py-1 rounded-full bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">
+              <span className="text-xs font-semibold px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300">
                 {reportData?.evaluations_given?.length || 0} Submitted
               </span>
             </div>
@@ -1004,7 +1006,7 @@ export default function ProfilePage() {
                         </td>
                         <td className="py-3.5 px-4 text-muted-foreground">{g.cycle_name || "—"}</td>
                         <td className="py-3.5 px-4 text-foreground">{g.form_name || "—"}</td>
-                        <td className="py-3.5 px-4 font-bold text-blue-600 dark:text-blue-400">
+                        <td className="py-3.5 px-4 font-bold text-emerald-700 dark:text-emerald-400">
                           {g.score !== null ? g.score : "—"}
                         </td>
                         <td className="py-3.5 px-4 text-muted-foreground text-[11px]">
@@ -1028,9 +1030,9 @@ export default function ProfilePage() {
       {activeTab === "SETTINGS" && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Personal Info Edit Form */}
-          <div className="bg-card border border-border rounded-3xl p-6 shadow-sm">
+          <div className="bg-card border border-border rounded-2xl p-6 shadow-sm">
             <h3 className="text-base font-bold text-foreground flex items-center gap-2 mb-4">
-              <User className="w-4 h-4 text-blue-600" />
+              <User className="w-4 h-4 text-emerald-700" />
               <span>Personal Information</span>
             </h3>
 
@@ -1044,7 +1046,7 @@ export default function ProfilePage() {
                     type="text"
                     value={firstName}
                     onChange={(e) => setFirstName(e.target.value)}
-                    className="w-full px-3.5 py-2 bg-background border border-border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3.5 py-2 bg-background border border-border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
                   />
                 </div>
                 <div>
@@ -1055,7 +1057,7 @@ export default function ProfilePage() {
                     type="text"
                     value={lastName}
                     onChange={(e) => setLastName(e.target.value)}
-                    className="w-full px-3.5 py-2 bg-background border border-border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3.5 py-2 bg-background border border-border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
                   />
                 </div>
               </div>
@@ -1070,7 +1072,7 @@ export default function ProfilePage() {
                     value={firstNameKm}
                     onChange={(e) => setFirstNameKm(e.target.value)}
                     placeholder="ឈ្មោះ (ភាសាខ្មែរ)"
-                    className="w-full px-3.5 py-2 bg-background border border-border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3.5 py-2 bg-background border border-border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
                   />
                 </div>
                 <div>
@@ -1082,7 +1084,7 @@ export default function ProfilePage() {
                     value={lastNameKm}
                     onChange={(e) => setLastNameKm(e.target.value)}
                     placeholder="ត្រកូល (ភាសាខ្មែរ)"
-                    className="w-full px-3.5 py-2 bg-background border border-border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3.5 py-2 bg-background border border-border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
                   />
                 </div>
               </div>
@@ -1096,7 +1098,7 @@ export default function ProfilePage() {
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="+855 12 345 678"
-                  className="w-full px-3.5 py-2 bg-background border border-border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3.5 py-2 bg-background border border-border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
                 />
               </div>
 
@@ -1108,7 +1110,7 @@ export default function ProfilePage() {
                   <select
                     value={gender}
                     onChange={(e) => setGender(e.target.value)}
-                    className="w-full px-3.5 py-2 bg-background border border-border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3.5 py-2 bg-background border border-border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
                   >
                     <option value="">-- Select --</option>
                     <option value="MALE">Male</option>
@@ -1124,7 +1126,7 @@ export default function ProfilePage() {
                     type="date"
                     value={dateOfBirth}
                     onChange={(e) => setDateOfBirth(e.target.value)}
-                    className="w-full px-3.5 py-2 bg-background border border-border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3.5 py-2 bg-background border border-border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
                   />
                 </div>
               </div>
@@ -1137,7 +1139,7 @@ export default function ProfilePage() {
                   <select
                     value={teacherId}
                     onChange={(e) => setTeacherId(e.target.value)}
-                    className="w-full px-3.5 py-2 bg-background border border-border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3.5 py-2 bg-background border border-border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
                   >
                     <option value="">-- Select Your Teacher --</option>
                     {teachersList
@@ -1162,7 +1164,7 @@ export default function ProfilePage() {
                   <select
                     value={language}
                     onChange={(e) => setLanguage(e.target.value)}
-                    className="w-full px-3.5 py-2 bg-background border border-border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3.5 py-2 bg-background border border-border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
                   >
                     <option value="en">English (US)</option>
                     <option value="km">ភាសាខ្មែរ (Khmer)</option>
@@ -1175,7 +1177,7 @@ export default function ProfilePage() {
                   <select
                     value={timezone}
                     onChange={(e) => setTimezone(e.target.value)}
-                    className="w-full px-3.5 py-2 bg-background border border-border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3.5 py-2 bg-background border border-border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
                   >
                     <option value="Asia/Phnom_Penh">Asia/Phnom_Penh (UTC+7)</option>
                     <option value="Asia/Bangkok">Asia/Bangkok (UTC+7)</option>
@@ -1187,7 +1189,7 @@ export default function ProfilePage() {
               <button
                 type="submit"
                 disabled={savingProfile}
-                className="w-full py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-70 text-white font-semibold text-xs shadow-sm flex items-center justify-center gap-2 transition-all mt-4"
+                className="w-full py-2.5 px-4 rounded-xl bg-[#0F2E24] hover:bg-[#1E4D3D] disabled:opacity-70 text-white font-semibold text-xs shadow-sm flex items-center justify-center gap-2 transition-all mt-4"
               >
                 {savingProfile ? (
                   <>
@@ -1203,7 +1205,7 @@ export default function ProfilePage() {
 
           {/* Change Password & Security Form */}
           <div className="space-y-6">
-            <div className="bg-card border border-border rounded-3xl p-6 shadow-sm">
+            <div className="bg-card border border-border rounded-2xl p-6 shadow-sm">
               <h3 className="text-base font-bold text-foreground flex items-center gap-2 mb-4">
                 <Lock className="w-4 h-4 text-amber-500" />
                 <span>Security & Change Password</span>
@@ -1220,7 +1222,7 @@ export default function ProfilePage() {
                     value={oldPassword}
                     onChange={(e) => setOldPassword(e.target.value)}
                     placeholder="Enter current password"
-                    className="w-full px-3.5 py-2 bg-background border border-border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3.5 py-2 bg-background border border-border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
                   />
                 </div>
 
@@ -1234,7 +1236,7 @@ export default function ProfilePage() {
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
                     placeholder="At least 6 characters"
-                    className="w-full px-3.5 py-2 bg-background border border-border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3.5 py-2 bg-background border border-border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
                   />
                 </div>
 
@@ -1248,14 +1250,14 @@ export default function ProfilePage() {
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     placeholder="Re-type new password"
-                    className="w-full px-3.5 py-2 bg-background border border-border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3.5 py-2 bg-background border border-border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
                   />
                 </div>
 
                 <button
                   type="submit"
                   disabled={changingPassword}
-                  className="w-full py-2.5 px-4 rounded-xl bg-amber-600 hover:bg-amber-700 disabled:opacity-70 text-white font-semibold text-xs shadow-sm flex items-center justify-center gap-2 transition-all mt-4"
+                  className="w-full py-2.5 px-4 rounded-xl bg-[#0F2E24] hover:bg-[#1E4D3D] disabled:opacity-70 text-white font-semibold text-xs shadow-sm flex items-center justify-center gap-2 transition-all mt-4"
                 >
                   {changingPassword ? (
                     <>
@@ -1270,7 +1272,7 @@ export default function ProfilePage() {
             </div>
 
             {/* Organization Info Card */}
-            <div className="bg-card border border-border rounded-3xl p-6 shadow-sm">
+            <div className="bg-card border border-border rounded-2xl p-6 shadow-sm">
               <h3 className="text-base font-bold text-foreground flex items-center gap-2 mb-4">
                 <Building2 className="w-4 h-4 text-emerald-600" />
                 <span>Organization & Role Affiliation</span>
@@ -1291,7 +1293,7 @@ export default function ProfilePage() {
                 </div>
                 <div className="flex justify-between py-2 border-b border-border">
                   <span className="text-muted-foreground">Assigned System Roles:</span>
-                  <span className="font-semibold text-foreground">{u?.roles?.join(", ") || "Standard"}</span>
+                  <span className="font-semibold text-foreground">{u?.roles?.length ? u.roles.join(", ") : roleLabel}</span>
                 </div>
               </div>
             </div>

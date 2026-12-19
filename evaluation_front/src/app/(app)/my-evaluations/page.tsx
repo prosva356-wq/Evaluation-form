@@ -99,7 +99,7 @@ export default function MyEvaluationsPage() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-slate-200 dark:border-slate-800 pb-5">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100 flex items-center gap-2">
-            <ClipboardCheck className="h-7 w-7 text-blue-600 dark:text-blue-400" />
+            <ClipboardCheck className="h-7 w-7 text-emerald-700 dark:text-emerald-400" />
             {t("My Evaluations", "ការវាយតម្លៃរបស់ខ្ញុំ")}
           </h1>
           <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
@@ -116,7 +116,7 @@ export default function MyEvaluationsPage() {
             <select
               value={formFilter}
               onChange={(e) => handleFormFilterChange(e.target.value)}
-              className="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-medium text-slate-700 dark:text-slate-200 outline-none focus:border-blue-500"
+              className="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-medium text-slate-700 dark:text-slate-200 outline-none focus:border-emerald-700"
             >
               <option value="ALL">{t("All Forms", "គ្រប់ទម្រង់")}</option>
               {formOptions.map((f) => (
@@ -220,7 +220,7 @@ export default function MyEvaluationsPage() {
                   <Badge variant={isSubmitted ? "success" : "default"}>
                     {isSubmitted ? "Completed" : "In Progress"}
                   </Badge>
-                  <span className="text-xs font-semibold tracking-wider uppercase text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/60 px-2 py-0.5 rounded-md">
+                  <span className="text-xs font-semibold tracking-wider uppercase text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded-md">
                     {item.relationship_type}
                   </span>
                 </div>
@@ -266,7 +266,7 @@ export default function MyEvaluationsPage() {
                   className={`w-full inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all duration-150 ${
                     isSubmitted
                       ? "bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
-                      : "bg-blue-600 text-white hover:bg-blue-700 shadow-sm hover:shadow"
+                      : "bg-[#0F2E24] text-white hover:bg-[#1E4D3D] shadow-sm hover:shadow"
                   }`}
                 >
                   {isSubmitted ? (
@@ -314,7 +314,7 @@ export default function MyEvaluationsPage() {
                   onClick={() => setCurrentPage(pageNum)}
                   className={`min-w-[32px] h-8 px-2 rounded-lg font-semibold tabular-nums transition-colors ${
                     pageNum === safePage
-                      ? "bg-blue-600 text-white shadow-sm"
+                      ? "bg-[#0F2E24] text-white shadow-sm"
                       : "border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
                   }`}
                 >

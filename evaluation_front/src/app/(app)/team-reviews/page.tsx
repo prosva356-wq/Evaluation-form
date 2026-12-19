@@ -156,7 +156,7 @@ export default function TeamReviewsPage() {
               ? t("Teacher Reports & Evaluations", "របាយការណ៍ និងការវាយតម្លៃគ្រូបង្រៀន")
               : t("Student Reports & Evaluations", "របាយការណ៍ និងការវាយតម្លៃសិស្សនិស្សិត")}
           </h1>
-          <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-100 text-blue-700 dark:bg-blue-950/60 dark:text-blue-400">
+          <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-400">
             {isAdmin ? t("Admin View (All Teachers)", "ទិដ្ឋភាពអ្នកគ្រប់គ្រង (គ្រូបង្រៀនទាំងអស់)") : t("Teacher View (My Students)", "ទិដ្ឋភាពគ្រូបង្រៀន (សិស្សរបស់ខ្ញុំ)")}
           </span>
         </div>
@@ -170,7 +170,7 @@ export default function TeamReviewsPage() {
       {/* Metrics Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-blue-50 dark:bg-blue-950/50 text-blue-600 flex items-center justify-center shrink-0">
+          <div className="w-12 h-12 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 flex items-center justify-center shrink-0">
             <Users className="w-6 h-6" />
           </div>
           <div>
@@ -240,7 +240,7 @@ export default function TeamReviewsPage() {
       {/* Content */}
       {loading ? (
         <div className="py-20 text-center text-slate-400">
-          <Loader2 className="w-8 h-8 animate-spin mx-auto text-blue-600 mb-2" />
+          <Loader2 className="w-8 h-8 animate-spin mx-auto text-emerald-700 mb-2" />
           <p className="text-sm">Loading team reviews...</p>
         </div>
       ) : activeTab === "ASSIGNMENTS" ? (
@@ -289,7 +289,7 @@ export default function TeamReviewsPage() {
                         {asg.evaluation_id && (
                           <Link
                             href={`/my-evaluations/${asg.evaluation_id}`}
-                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium"
+                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#0F2E24] hover:bg-[#1E4D3D] text-white font-medium"
                           >
                             <span>Review</span>
                             <ChevronRight className="w-3.5 h-3.5" />
@@ -401,7 +401,7 @@ export default function TeamReviewsPage() {
                   value={revisionReason}
                   onChange={(e) => setRevisionReason(e.target.value)}
                   placeholder="e.g. Please elaborate on section 2 ratings with specific quarterly project outcomes."
-                  className="w-full text-xs p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full text-xs p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-700"
                 />
               </div>
 

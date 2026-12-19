@@ -341,7 +341,7 @@ export default function PublicServeFormPage() {
     return (
       <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col items-center justify-center p-6">
         <div className="flex flex-col items-center gap-4 text-center max-w-sm">
-          <div className="w-12 h-12 rounded-2xl bg-blue-600 text-white flex items-center justify-center shadow-lg shadow-blue-500/20 animate-pulse">
+          <div className="w-12 h-12 rounded-2xl bg-[#0F2E24] text-white flex items-center justify-center shadow-lg shadow-emerald-500/20 animate-pulse">
             <GraduationCap className="w-6 h-6" />
           </div>
           <div>
@@ -352,7 +352,7 @@ export default function PublicServeFormPage() {
               Synchronizing with Oracle Database Free 23ai Engine
             </p>
           </div>
-          <Loader2 className="w-6 h-6 text-blue-600 animate-spin" />
+          <Loader2 className="w-6 h-6 text-emerald-700 animate-spin" />
         </div>
       </div>
     );
@@ -375,7 +375,7 @@ export default function PublicServeFormPage() {
           <div className="pt-2">
             <button
               onClick={() => router.push("/login")}
-              className="w-full py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-medium text-sm transition-all shadow-sm"
+              className="w-full py-2.5 px-4 rounded-xl bg-[#0F2E24] hover:bg-[#1E4D3D] text-white font-medium text-sm transition-all shadow-sm"
             >
               Go to System Login
             </button>
@@ -449,7 +449,7 @@ export default function PublicServeFormPage() {
             </button>
             <Link
               href="/dashboard"
-              className="flex-1 inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-medium text-xs shadow-md shadow-blue-500/20 transition-all"
+              className="flex-1 inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[#0F2E24] hover:bg-[#1E4D3D] text-white font-medium text-xs shadow-md shadow-emerald-500/20 transition-all"
             >
               <span>{locale === "km" ? "ទៅផ្ទាំងគ្រប់គ្រង" : "Go to Dashboard"}</span>
               <ChevronRight className="w-4 h-4" />
@@ -465,7 +465,7 @@ export default function PublicServeFormPage() {
       {/* Top Navbar */}
       <header className="sticky top-0 z-30 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 sm:px-8 py-3.5 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-md shadow-blue-600/20 shrink-0">
+          <div className="w-9 h-9 rounded-xl bg-[#0F2E24] text-white flex items-center justify-center shadow-md shadow-emerald-600/20 shrink-0">
             <GraduationCap className="w-5 h-5" />
           </div>
           <div>
@@ -473,7 +473,7 @@ export default function PublicServeFormPage() {
               <span className="font-bold text-sm tracking-tight text-slate-900 dark:text-white">
                 Evaluation System
               </span>
-              <span className="hidden sm:inline-flex px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-100 text-blue-700 dark:bg-blue-950/60 dark:text-blue-400">
+              <span className="hidden sm:inline-flex px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-400">
                 Oracle 23ai
               </span>
             </div>
@@ -492,7 +492,7 @@ export default function PublicServeFormPage() {
             className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
             title="Switch Language (English / ភាសាខ្មែរ)"
           >
-            <Globe className="w-3.5 h-3.5 text-blue-600" />
+            <Globe className="w-3.5 h-3.5 text-emerald-700" />
             <span>{locale === "en" ? "English" : "ភាសាខ្មែរ"}</span>
           </button>
 
@@ -509,7 +509,7 @@ export default function PublicServeFormPage() {
           {/* Auth State Pill */}
           {isAuth ? (
             <div className="hidden md:flex items-center gap-2 pl-2 border-l border-slate-200 dark:border-slate-800 text-xs">
-              <div className="w-7 h-7 rounded-full bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 flex items-center justify-center font-bold text-xs">
+              <div className="w-7 h-7 rounded-full bg-emerald-50 dark:bg-emerald-900 text-emerald-800 dark:text-emerald-300 flex items-center justify-center font-bold text-xs">
                 {form.respondent_info?.name?.slice(0, 2).toUpperCase() || "US"}
               </div>
               <div className="text-left">
@@ -532,10 +532,10 @@ export default function PublicServeFormPage() {
       <main className="max-w-4xl mx-auto px-4 sm:px-6 pt-6 sm:pt-10 space-y-8">
         {/* Hero Card */}
         <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-sm relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-bl from-blue-500/10 via-transparent to-transparent rounded-bl-full pointer-events-none" />
+          <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-bl from-emerald-500/10 via-transparent to-transparent rounded-bl-full pointer-events-none" />
 
           <div className="flex flex-wrap items-center gap-2 mb-3">
-            <span className="px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-400 border border-blue-200/60 dark:border-blue-900/60">
+            <span className="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-400 border border-emerald-200/60 dark:border-emerald-900/60">
               {form.type_name || "Evaluation Form"}
             </span>
             <span className="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400 border border-emerald-200/60 dark:border-emerald-900/60 flex items-center gap-1.5">
@@ -560,8 +560,8 @@ export default function PublicServeFormPage() {
           {/* Respondent Identification Banner */}
           <div className="mt-6 pt-6 border-t border-slate-100 dark:border-slate-800/80">
             {isAuth ? (
-              <div className="flex items-center gap-3 p-3.5 rounded-2xl bg-blue-50/60 dark:bg-blue-950/30 border border-blue-200/60 dark:border-blue-900/40 text-xs">
-                <User className="w-4 h-4 text-blue-600 shrink-0" />
+              <div className="flex items-center gap-3 p-3.5 rounded-2xl bg-emerald-50/60 dark:bg-emerald-950/30 border border-emerald-200/60 dark:border-emerald-900/40 text-xs">
+                <User className="w-4 h-4 text-emerald-700 shrink-0" />
                 <div className="text-slate-700 dark:text-slate-300">
                   {locale === "km" ? (
                     <span>
@@ -577,7 +577,7 @@ export default function PublicServeFormPage() {
             ) : (
               <div className="space-y-3">
                 <div className="flex items-start gap-2.5 text-xs text-slate-500 dark:text-slate-400">
-                  <Info className="w-4 h-4 text-blue-500 shrink-0 mt-0.5" />
+                  <Info className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
                   <span>
                     {locale === "km"
                       ? "អ្នកកំពុងបំពេញជាភ្ញៀវ (Guest)។ អ្នកអាចបំពេញដោយអនាមិក ឬបញ្ចូលឈ្មោះ និងអ៊ីមែលរបស់អ្នក (ស្រេចចិត្ត)។"
@@ -594,7 +594,7 @@ export default function PublicServeFormPage() {
                       value={guestName}
                       onChange={(e) => setGuestName(e.target.value)}
                       placeholder="e.g. John Doe / សុខ តារា"
-                      className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-600"
+                      className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-700"
                     />
                   </div>
                   <div>
@@ -606,7 +606,7 @@ export default function PublicServeFormPage() {
                       value={guestEmail}
                       onChange={(e) => setGuestEmail(e.target.value)}
                       placeholder="e.g. respondent@example.com"
-                      className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-600"
+                      className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-700"
                     />
                   </div>
                 </div>
@@ -627,7 +627,7 @@ export default function PublicServeFormPage() {
                 {/* Section Header */}
                 <div className="pb-4 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                   <div>
-                    <span className="text-xs font-bold uppercase tracking-wider text-blue-600">
+                    <span className="text-xs font-bold uppercase tracking-wider text-emerald-700">
                       {locale === "km" ? `ផ្នែកទី ${sIdx + 1}` : `Section ${sIdx + 1}`}
                     </span>
                     <h2 className="text-xl font-bold text-slate-900 dark:text-white mt-0.5">
@@ -673,7 +673,7 @@ export default function PublicServeFormPage() {
                         <div className="flex items-start justify-between gap-4 mb-3">
                           <div className="space-y-1">
                             <div className="flex items-center gap-2">
-                              <span className="text-xs font-bold text-blue-600 dark:text-blue-400">
+                              <span className="text-xs font-bold text-emerald-700 dark:text-emerald-400">
                                 #{qIdx + 1}
                               </span>
                               {q.is_required && (
@@ -709,7 +709,7 @@ export default function PublicServeFormPage() {
                                 onChange={(e) =>
                                   handleAnswerChange(q.id, { is_not_applicable: e.target.checked })
                                 }
-                                className="w-3.5 h-3.5 rounded text-blue-600 focus:ring-blue-500"
+                                className="w-3.5 h-3.5 rounded text-emerald-700 focus:ring-emerald-700"
                               />
                               <span>N/A</span>
                             </label>
@@ -737,7 +737,7 @@ export default function PublicServeFormPage() {
                                           }
                                           className={`flex flex-col items-center justify-center p-3 rounded-xl border text-center transition-all ${
                                             isSelected
-                                              ? "bg-blue-600 text-white border-blue-600 shadow-md shadow-blue-600/20 scale-[1.02]"
+                                              ? "bg-[#0F2E24] text-white border-emerald-600 shadow-md shadow-emerald-600/20 scale-[1.02]"
                                               : "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
                                           }`}
                                         >
@@ -760,7 +760,7 @@ export default function PublicServeFormPage() {
                                           }
                                           className={`py-3 px-4 rounded-xl border text-center font-bold text-sm transition-all ${
                                             isSelected
-                                              ? "bg-blue-600 text-white border-blue-600 shadow-md"
+                                              ? "bg-[#0F2E24] text-white border-emerald-600 shadow-md"
                                               : "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:bg-slate-100"
                                           }`}
                                         >
@@ -813,7 +813,7 @@ export default function PublicServeFormPage() {
                                       key={opt.id}
                                       className={`flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-all ${
                                         isSelected
-                                          ? "bg-blue-50 dark:bg-blue-950/40 border-blue-600 text-blue-900 dark:text-blue-100 font-medium"
+                                          ? "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-600 text-emerald-950 dark:text-emerald-100 font-medium"
                                           : "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50"
                                       }`}
                                     >
@@ -822,7 +822,7 @@ export default function PublicServeFormPage() {
                                         name={`question_${q.id}`}
                                         checked={isSelected}
                                         onChange={() => handleAnswerChange(q.id, { option_id: opt.id })}
-                                        className="w-4 h-4 text-blue-600 focus:ring-blue-500"
+                                        className="w-4 h-4 text-emerald-700 focus:ring-emerald-700"
                                       />
                                       <span className="text-xs">{optLabel}</span>
                                     </label>
@@ -843,7 +843,7 @@ export default function PublicServeFormPage() {
                                       key={opt.id}
                                       className={`flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-all ${
                                         isSelected
-                                          ? "bg-blue-50 dark:bg-blue-950/40 border-blue-600 text-blue-900 dark:text-blue-100 font-medium"
+                                          ? "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-600 text-emerald-950 dark:text-emerald-100 font-medium"
                                           : "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50"
                                       }`}
                                     >
@@ -855,7 +855,7 @@ export default function PublicServeFormPage() {
                                             option_id: e.target.checked ? opt.id : null,
                                           })
                                         }
-                                        className="w-4 h-4 rounded text-blue-600 focus:ring-blue-500"
+                                        className="w-4 h-4 rounded text-emerald-700 focus:ring-emerald-700"
                                       />
                                       <span className="text-xs">{optLabel}</span>
                                     </label>
@@ -877,7 +877,7 @@ export default function PublicServeFormPage() {
                                     ? "សរសេរចម្លើយរបស់អ្នកនៅទីនេះ..."
                                     : "Enter your response here..."
                                 }
-                                className="w-full p-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-600"
+                                className="w-full p-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-700"
                               />
                             )}
 
@@ -893,7 +893,7 @@ export default function PublicServeFormPage() {
                                   })
                                 }
                                 placeholder="0"
-                                className="w-full sm:w-64 p-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-600"
+                                className="w-full sm:w-64 p-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-700"
                               />
                             )}
 
@@ -933,7 +933,7 @@ export default function PublicServeFormPage() {
                                 onChange={(e) =>
                                   handleAnswerChange(q.id, { date_value: e.target.value })
                                 }
-                                className="w-full sm:w-64 p-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-600"
+                                className="w-full sm:w-64 p-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-700"
                               />
                             )}
                           </div>
@@ -949,7 +949,7 @@ export default function PublicServeFormPage() {
           {/* Overall Comments Section */}
           <section className="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-sm space-y-5">
             <div>
-              <span className="text-xs font-bold uppercase tracking-wider text-blue-600">
+              <span className="text-xs font-bold uppercase tracking-wider text-emerald-700">
                 {locale === "km" ? "ការសរុប និងមតិយោបល់" : "Summary & Feedback"}
               </span>
               <h2 className="text-xl font-bold text-slate-900 dark:text-white mt-0.5">
@@ -971,7 +971,7 @@ export default function PublicServeFormPage() {
                       ? "បញ្ជាក់ពីភាពលេចធ្លោ និងសមិទ្ធផលល្អប្រសើរ..."
                       : "Highlight exceptional performance, leadership, and accomplishments..."
                   }
-                  className="w-full p-3 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-600"
+                  className="w-full p-3 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-700"
                 />
               </div>
 
@@ -988,7 +988,7 @@ export default function PublicServeFormPage() {
                       ? "ផ្តល់ការណែនាំដើម្បីការរីកចម្រើនបន្ថែម..."
                       : "Suggest specific areas for professional development and improvement..."
                   }
-                  className="w-full p-3 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-600"
+                  className="w-full p-3 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-700"
                 />
               </div>
 
@@ -1005,7 +1005,7 @@ export default function PublicServeFormPage() {
                       ? "សរសេរបន្ថែមនូវអ្វីដែលអ្នកចង់ចែករំលែក..."
                       : "Any additional thoughts or summary remarks..."
                   }
-                  className="w-full p-3 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-600"
+                  className="w-full p-3 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-700"
                 />
               </div>
             </div>
@@ -1020,13 +1020,13 @@ export default function PublicServeFormPage() {
                   <span className="font-semibold text-slate-700 dark:text-slate-300">
                     {locale === "km" ? "វឌ្ឍនភាពនៃការឆ្លើយ" : "Completion Progress"}
                   </span>
-                  <span className="font-mono text-blue-600 dark:text-blue-400 font-bold">
+                  <span className="font-mono text-emerald-700 dark:text-emerald-400 font-bold">
                     {answeredRequiredCount}/{requiredQuestions.length} ({progressPercent}%)
                   </span>
                 </div>
                 <div className="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
                   <div
-                    className="h-full bg-blue-600 rounded-full transition-all duration-300"
+                    className="h-full bg-[#0F2E24] rounded-full transition-all duration-300"
                     style={{ width: `${progressPercent}%` }}
                   />
                 </div>
@@ -1036,7 +1036,7 @@ export default function PublicServeFormPage() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white font-semibold text-xs sm:text-sm shadow-md shadow-blue-600/20 transition-all shrink-0"
+                className="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-[#0F2E24] hover:bg-[#1E4D3D] disabled:opacity-50 text-white font-semibold text-xs sm:text-sm shadow-md shadow-emerald-600/20 transition-all shrink-0"
               >
                 {submitting ? (
                   <>

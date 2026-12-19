@@ -79,39 +79,43 @@ function LoginForm() {
   };
 
   return (
-    <div className="min-h-screen w-full flex flex-col items-center justify-center bg-slate-50 dark:bg-slate-950 p-4 relative">
+    <div className="relative isolate flex min-h-screen w-full flex-col items-center justify-center overflow-hidden bg-[#F6F8F7] px-4 py-20 dark:bg-slate-950 sm:py-8">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div className="absolute -top-56 left-1/2 h-[34rem] w-[44rem] -translate-x-1/2 rounded-full bg-[radial-gradient(ellipse,rgba(163,230,53,0.2),rgba(34,197,94,0.08)_45%,transparent_72%)] blur-2xl" />
+        <div className="absolute -bottom-72 -right-52 h-[36rem] w-[36rem] rounded-full bg-[radial-gradient(circle,rgba(34,197,94,0.12),transparent_68%)] blur-2xl" />
+      </div>
       {/* Top Left: Back to Welcome Page */}
-      <div className="absolute top-6 left-6">
+      <div className="absolute left-4 top-4 z-20 sm:left-6 sm:top-6">
         <Link
           href="/"
-          className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shadow-sm group"
+          className="group flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 shadow-sm transition-colors hover:bg-emerald-50 hover:text-emerald-800 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-emerald-300"
           title={isKhmer ? "ត្រឡប់ទៅទំព័រស្វាគមន៍" : "Back to Welcome Page"}
         >
-          <ArrowLeft className="w-3.5 h-3.5 transition-transform group-hover:-translate-x-0.5 text-blue-600" />
+          <ArrowLeft className="h-3.5 w-3.5 text-emerald-700 transition-transform group-hover:-translate-x-0.5 dark:text-emerald-400" />
           <span>{isKhmer ? "ទំព័រស្វាគមន៍" : "Welcome Page"}</span>
         </Link>
       </div>
 
       {/* Language Switcher in Corner */}
-      <div className="absolute top-6 right-6">
+      <div className="absolute right-4 top-4 z-20 sm:right-6 sm:top-6">
         <button
           onClick={handleToggleLocale}
-          className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shadow-sm"
+          className="flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 shadow-sm transition-colors hover:bg-emerald-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
         >
-          <Globe className="w-3.5 h-3.5 text-blue-600" />
+          <Globe className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400" />
           <span>{isKhmer ? "ភាសាខ្មែរ" : "English"}</span>
         </button>
       </div>
 
-      <div className="w-full max-w-md">
+      <div className="relative z-10 w-full max-w-md">
         {/* Brand Header */}
         <div className="text-center mb-8">
           <Link
             href="/"
-            className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white shadow-lg shadow-blue-500/25 mb-4 hover:scale-105 transition-all"
+            className="mb-4 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-[#0F2E24] text-[#A3E635] shadow-[0_12px_28px_rgba(15,46,36,0.18)] transition-all hover:scale-105 hover:bg-[#1E4D3D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 dark:focus-visible:ring-emerald-400"
             title={isKhmer ? "ត្រឡប់ទៅទំព័រស្វាគមន៍" : "Back to Welcome Page"}
           >
-            <GraduationCap className="w-8 h-8" />
+            <GraduationCap className="h-8 w-8" />
           </Link>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
             {isKhmer ? "ប្រព័ន្ធគ្រប់គ្រងការវាយតម្លៃ" : "Evaluation Management System"}
@@ -124,7 +128,7 @@ function LoginForm() {
         </div>
 
         {/* Login Card */}
-        <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xl shadow-slate-200/50 dark:shadow-none p-8">
+        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-[0_20px_60px_rgba(15,46,36,0.08)] sm:p-8 dark:border-slate-800 dark:bg-slate-900 dark:shadow-none">
           {errorMsg && (
             <div className="mb-6 p-4 rounded-2xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/50 flex items-start gap-3 text-red-700 dark:text-red-400 text-xs">
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
@@ -147,7 +151,7 @@ function LoginForm() {
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   placeholder={isKhmer ? "បញ្ចូលឈ្មោះគណនីរបស់អ្នក" : "e.g. admin or employee_code"}
-                  className="w-full pl-10 pr-4 py-2.5 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                  className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-sm text-slate-900 transition-all focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:border-slate-800 dark:bg-slate-950 dark:text-white dark:focus:border-emerald-400 dark:focus:ring-emerald-400"
                 />
               </div>
             </div>
@@ -166,12 +170,12 @@ function LoginForm() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder={isKhmer ? "បញ្ចូលពាក្យសម្ងាត់" : "Enter your password"}
-                  className="w-full pl-10 pr-10 py-2.5 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                  className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-10 text-sm text-slate-900 transition-all focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:border-slate-800 dark:bg-slate-950 dark:text-white dark:focus:border-emerald-400 dark:focus:ring-emerald-400"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                  className="absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400 hover:text-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 dark:hover:text-emerald-300 dark:focus-visible:ring-emerald-400"
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
@@ -181,7 +185,7 @@ function LoginForm() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-70 text-white font-semibold text-sm shadow-md shadow-blue-500/20 flex items-center justify-center gap-2 transition-all mt-2"
+              className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-[#0F2E24] px-4 py-3 text-sm font-semibold text-white shadow-[0_8px_18px_rgba(15,46,36,0.18)] transition-colors hover:bg-[#1E4D3D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 disabled:opacity-70 dark:focus-visible:ring-emerald-400"
             >
               {loading ? (
                 <>
@@ -200,7 +204,7 @@ function LoginForm() {
               <span>{isKhmer ? "មិនទាន់មានគណនី? " : "Don't have an account? "}</span>
               <Link
                 href="/register"
-                className="font-semibold text-blue-600 hover:text-blue-500 dark:text-blue-400 hover:underline"
+                className="font-semibold text-emerald-800 hover:text-emerald-700 hover:underline dark:text-emerald-400 dark:hover:text-emerald-300"
               >
                 {isKhmer ? "ចុះឈ្មោះនៅទីនេះ" : "Create an account"}
               </Link>
@@ -208,7 +212,7 @@ function LoginForm() {
             <div>
               <Link
                 href="/"
-                className="inline-flex items-center gap-1.5 text-slate-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors pt-1 font-medium"
+                className="inline-flex items-center gap-1.5 pt-1 font-medium text-slate-600 transition-colors hover:text-emerald-800 dark:text-slate-400 dark:hover:text-emerald-300"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 <span>{isKhmer ? "ត្រឡប់ទៅទំព័រដើម / ស្វាគមន៍" : "Back to Welcome Page"}</span>
@@ -219,10 +223,10 @@ function LoginForm() {
           {/* Quick Demo Credentials Reminder */}
           <div className="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-[11px] text-slate-500">
             <span className="flex items-center gap-1.5">
-              <Database className="w-3.5 h-3.5 text-blue-500" />
+              <Database className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400" />
               Oracle Free 23ai
             </span>
-            <span className="font-mono bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded">
+            <span className="rounded bg-emerald-50 px-2 py-0.5 font-mono text-emerald-950 dark:bg-emerald-950/50 dark:text-emerald-200">
               admin / admin123
             </span>
           </div>
@@ -236,8 +240,8 @@ export default function LoginPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-950">
-          <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
+        <div className="flex min-h-screen items-center justify-center bg-[#F6F8F7] dark:bg-slate-950">
+          <Loader2 className="h-8 w-8 animate-spin text-emerald-800 dark:text-emerald-400" />
         </div>
       }
     >

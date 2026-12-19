@@ -11,7 +11,7 @@ export function Badge({
   ...props
 }: BadgeProps) {
   const variants = {
-    default: "bg-blue-600 text-white hover:bg-blue-700 dark:bg-blue-500",
+    default: "bg-[#0F2E24] text-white hover:bg-[#1E4D3D] dark:bg-[#1E4D3D]",
     secondary: "bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-slate-100",
     success: "bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-400 dark:border-emerald-800",
     warning: "bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-950/50 dark:text-amber-400 dark:border-amber-800",

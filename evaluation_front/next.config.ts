@@ -1,17 +1,8 @@
-import createNextIntlPlugin from 'next-intl/plugin';
 import type { NextConfig } from "next";
 
-const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
-
 const nextConfig: NextConfig = {
-  turbopack: {
-    rules: {
-      '*.css': {
-        loaders: ['@tailwindcss/turbopack'],
-        as: '*.css',
-      },
-    },
-  },
+  // Disable the floating black "N" Next.js dev indicator
+  devIndicators: false,
 };
 
-export default withNextIntl(nextConfig);
+export default nextConfig;

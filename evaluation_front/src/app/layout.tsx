@@ -15,7 +15,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className="antialiased selection:bg-blue-600 selection:text-white min-h-screen">
+      <body className="min-h-screen antialiased selection:bg-lime-200 selection:text-[#0F2E24]">
         <Providers>
           {children}
           <Toaster richColors position="top-right" closeButton />

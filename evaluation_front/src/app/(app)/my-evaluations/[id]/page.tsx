@@ -132,7 +132,7 @@ export default function EvaluationRunnerPage() {
   const [saveStatus, setSaveStatus] = useState<"SAVED" | "SAVING" | "DIRTY">("SAVED");
 
   // Fetch Evaluation Data
-  const { data: evaluation, isLoading, error } = useQuery<EvaluationData>({
+  const { data: evaluation, isLoading, error, refetch } = useQuery<EvaluationData>({
     queryKey: ["evaluation", id],
     queryFn: async () => {
       const res = await fetch(`/api/proxy/v1/evaluations/${id}/`);
@@ -333,9 +333,14 @@ export default function EvaluationRunnerPage() {
         <AlertCircle className="mx-auto h-12 w-12 text-rose-500" />
         <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100">Unable to load evaluation</h2>
         <p className="text-sm text-slate-500 dark:text-slate-400">{(error as Error)?.message || "Evaluation not found."}</p>
-        <Link href="/my-evaluations" className="inline-flex items-center gap-2 text-sm text-blue-600 font-semibold hover:underline">
-          <ArrowLeft className="h-4 w-4" /> Back to My Evaluations
-        </Link>
+        <div className="flex items-center justify-center gap-3">
+          <button type="button" onClick={() => refetch()} className="rounded-xl bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800">
+            Try again
+          </button>
+          <Link href="/my-evaluations" className="inline-flex items-center gap-2 text-sm text-emerald-700 font-semibold hover:underline">
+            <ArrowLeft className="h-4 w-4" /> Back to My Evaluations
+          </Link>
+        </div>
       </div>
     );
   }
@@ -396,7 +401,7 @@ export default function EvaluationRunnerPage() {
                 Evaluating: {evaluation.assignment.evaluatee_name}
               </span>
               <span className="text-xs text-slate-400">•</span>
-              <span className="text-xs text-blue-600 dark:text-blue-400 font-medium">
+              <span className="text-xs text-emerald-700 dark:text-emerald-400 font-medium">
                 {evaluation.assignment.relationship_type}
               </span>
             </div>
@@ -404,7 +409,7 @@ export default function EvaluationRunnerPage() {
             <div className="flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400">
               <div className="w-36 h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
                 <div
-                  className="h-full bg-blue-600 dark:bg-blue-500 transition-all duration-300 rounded-full"
+                  className="h-full bg-emerald-600 dark:bg-emerald-500 transition-all duration-300 rounded-full"
                   style={{ width: `${progressPercent}%` }}
                 />
               </div>
@@ -421,7 +426,7 @@ export default function EvaluationRunnerPage() {
               <div className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5 mr-1">
                 {saveStatus === "SAVING" ? (
                   <>
-                    <Loader2 className="h-3.5 w-3.5 animate-spin text-blue-500" />
+                    <Loader2 className="h-3.5 w-3.5 animate-spin text-emerald-700" />
                     <span>Saving...</span>
                   </>
                 ) : saveStatus === "SAVED" ? (
@@ -452,7 +457,7 @@ export default function EvaluationRunnerPage() {
                 <button
                   type="button"
                   onClick={() => setSubmitDialogOpen(true)}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl text-white bg-blue-600 hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600 transition-colors shadow-sm"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl text-white bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-600 transition-colors shadow-sm"
                 >
                   <Send className="h-3.5 w-3.5" />
                   Submit Evaluation
@@ -467,14 +472,14 @@ export default function EvaluationRunnerPage() {
       <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-sm">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-start gap-4">
-            <div className="h-12 w-12 rounded-2xl bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-900 flex items-center justify-center text-blue-600 dark:text-blue-400 font-bold text-lg">
+            <div className="h-12 w-12 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-900 flex items-center justify-center text-emerald-700 dark:text-emerald-400 font-bold text-lg">
               {evaluation.assignment.evaluatee_name.charAt(0)}
             </div>
             <div>
-              <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100">
+              <h2 className="break-words text-xl font-bold text-slate-900 dark:text-slate-100">
                 {evaluation.assignment.evaluatee_name}
               </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              <p className="break-words text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 {evaluation.assignment.evaluatee_department || "Department Member"} • Cycle: {evaluation.assignment.cycle_name}
               </p>
               <div className="flex items-center gap-3 mt-2 text-xs text-slate-500 dark:text-slate-400">
@@ -482,7 +487,7 @@ export default function EvaluationRunnerPage() {
                   <Calendar className="h-3.5 w-3.5" /> Due: {evaluation.assignment.due_date}
                 </span>
                 <span>•</span>
-                <span className="font-semibold text-blue-600 dark:text-blue-400">
+                <span className="font-semibold text-emerald-700 dark:text-emerald-400">
                   Role: {evaluation.assignment.relationship_type}
                 </span>
               </div>
@@ -508,12 +513,12 @@ export default function EvaluationRunnerPage() {
               onClick={() => setActiveSectionId(sec.id)}
               className={`flex items-center gap-2 px-4 py-2.5 rounded-t-xl text-xs font-semibold transition-all border-b-2 whitespace-nowrap ${
                 isActive
-                  ? "border-blue-600 text-blue-600 dark:border-blue-400 dark:text-blue-400 bg-blue-50/50 dark:bg-blue-950/20"
+                  ? "border-emerald-600 text-emerald-700 dark:border-emerald-400 dark:text-emerald-400 bg-emerald-50/50 dark:bg-emerald-950/20"
                   : "border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"
               }`}
             >
               <span className={`h-5 w-5 rounded-full flex items-center justify-center text-[10px] ${
-                isActive ? "bg-blue-600 text-white" : "bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                isActive ? "bg-emerald-600 text-white" : "bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300"
               }`}>
                 {idx + 1}
               </span>
@@ -574,7 +579,7 @@ export default function EvaluationRunnerPage() {
                   <div className="flex items-start justify-between gap-4">
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
-                        <span className="text-xs font-bold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/80 px-2 py-0.5 rounded-md">
+                        <span className="text-xs font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/80 px-2 py-0.5 rounded-md">
                           Question {qIndex + 1}
                         </span>
                         {q.is_required && (
@@ -615,7 +620,7 @@ export default function EvaluationRunnerPage() {
                             rating_value: checked ? null : currentAns.rating_value,
                           });
                         }}
-                        className="rounded border-slate-300 text-blue-600 focus:ring-blue-500 dark:border-slate-700 dark:bg-slate-800"
+                        className="rounded border-slate-300 text-emerald-700 focus:ring-emerald-700 dark:border-slate-700 dark:bg-slate-800"
                       />
                       <span className="font-medium">N/A / មិនអនុវត្ត</span>
                     </label>
@@ -644,11 +649,11 @@ export default function EvaluationRunnerPage() {
                                 isNa
                                   ? "bg-slate-50 border-slate-100 text-slate-300 dark:bg-slate-800/40 dark:border-slate-800 dark:text-slate-600 cursor-not-allowed"
                                   : isSelected
-                                  ? "border-blue-600 bg-blue-50/80 text-blue-700 dark:bg-blue-950/60 dark:border-blue-400 dark:text-blue-300 ring-2 ring-blue-600/20 shadow-sm"
+                                  ? "border-emerald-600 bg-emerald-50/80 text-emerald-800 dark:bg-emerald-950/60 dark:border-emerald-400 dark:text-emerald-300 ring-2 ring-emerald-600/20 shadow-sm"
                                   : "border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30 text-slate-700 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-700 hover:bg-slate-100/60"
                               }`}
                             >
-                              <span className={`text-lg font-bold ${isSelected ? "text-blue-600 dark:text-blue-400" : "text-slate-800 dark:text-slate-200"}`}>
+                              <span className={`text-lg font-bold ${isSelected ? "text-emerald-700 dark:text-emerald-400" : "text-slate-800 dark:text-slate-200"}`}>
                                 {level.score}
                               </span>
                               <span className="text-[11px] font-semibold mt-1 leading-tight">
@@ -673,7 +678,7 @@ export default function EvaluationRunnerPage() {
                         value={currentAns.text_value}
                         onChange={(e) => handleAnswerChange(q.id, { text_value: e.target.value })}
                         placeholder="Type your response here... / សូមបញ្ចូលចម្លើយរបស់អ្នកនៅទីនេះ..."
-                        className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 p-3 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 p-3 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-700"
                       />
                     </div>
                   )}
@@ -687,7 +692,7 @@ export default function EvaluationRunnerPage() {
                         value={currentAns.comment_text}
                         onChange={(e) => handleAnswerChange(q.id, { comment_text: e.target.value })}
                         placeholder="Add specific observations or remarks (optional)..."
-                        className="w-full text-xs bg-transparent border-0 border-b border-slate-200 dark:border-slate-800 px-1 py-1 text-slate-700 dark:text-slate-300 placeholder:text-slate-400 focus:outline-none focus:border-blue-500"
+                        className="w-full text-xs bg-transparent border-0 border-b border-slate-200 dark:border-slate-800 px-1 py-1 text-slate-700 dark:text-slate-300 placeholder:text-slate-400 focus:outline-none focus:border-emerald-700"
                       />
                     </div>
                   )}
@@ -720,7 +725,7 @@ export default function EvaluationRunnerPage() {
               setSaveStatus("DIRTY");
             }}
             placeholder="Highlight major strengths, accomplishments, and impactful contributions..."
-            className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 p-3 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 p-3 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-700"
           />
         </div>
 
@@ -739,7 +744,7 @@ export default function EvaluationRunnerPage() {
               setSaveStatus("DIRTY");
             }}
             placeholder="Suggest constructive steps, coaching opportunities, or competencies to develop..."
-            className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 p-3 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 p-3 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-700"
           />
         </div>
 
@@ -758,7 +763,7 @@ export default function EvaluationRunnerPage() {
               setSaveStatus("DIRTY");
             }}
             placeholder="Final summary commentary for this review cycle..."
-            className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 p-3 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 p-3 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-700"
           />
         </div>
       </div>
@@ -787,7 +792,7 @@ export default function EvaluationRunnerPage() {
             <button
               type="button"
               onClick={() => setSubmitDialogOpen(true)}
-              className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-sm font-semibold text-white transition-colors shadow-sm"
+              className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-sm font-semibold text-white transition-colors shadow-sm"
             >
               <Send className="h-4 w-4" />
               Submit Evaluation
@@ -840,7 +845,7 @@ export default function EvaluationRunnerPage() {
               setSubmitDialogOpen(false);
               submitMutation.mutate();
             }}
-            className="inline-flex items-center gap-2 px-5 py-2 rounded-xl text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 dark:bg-blue-500"
+            className="inline-flex items-center gap-2 px-5 py-2 rounded-xl text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500"
           >
             {submitMutation.isPending ? (
               <>

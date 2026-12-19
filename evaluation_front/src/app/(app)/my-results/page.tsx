@@ -18,6 +18,7 @@ import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useLanguage } from "@/app/providers";
+import { getGradeColor } from "@/lib/grade-colors";
 
 interface ResultItem {
   id: number;
@@ -76,7 +77,7 @@ export default function MyResultsPage() {
       {/* Header */}
       <div className="border-b border-slate-200 dark:border-slate-800 pb-5">
         <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100 flex items-center gap-2">
-          <Award className="h-7 w-7 text-blue-600 dark:text-blue-400" />
+          <Award className="h-7 w-7 text-emerald-700 dark:text-emerald-400" />
           {t("My Results & Feedback", "លទ្ធផលការវាយតម្លៃរបស់ខ្ញុំ")}
         </h1>
         <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
@@ -124,7 +125,7 @@ export default function MyResultsPage() {
           <div className="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3">
             <Link
               href="/admin/forms"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-medium text-xs shadow-sm transition-all"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0F2E24] hover:bg-[#1E4D3D] text-white font-medium text-xs shadow-sm transition-all"
             >
               <FileSpreadsheet className="w-4 h-4" />
               <span>{t("Create or Share Evaluation Form", "ចែករំលែកទម្រង់ការវាយតម្លៃ")}</span>
@@ -153,7 +154,7 @@ export default function MyResultsPage() {
           const isAck = item.acknowledged_at !== null;
           const score = item.final_score !== null ? Number(item.final_score).toFixed(2) : "N/A";
           const grade = item.final_grade || "N/A";
-          const colorHex = item.color_hex || "#16a34a";
+          const colorHex = getGradeColor(item.final_grade);
 
           return (
             <div
@@ -215,7 +216,7 @@ export default function MyResultsPage() {
               <div className="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800">
                 <Link
                   href={`/my-results/${item.id}`}
-                  className="w-full inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 transition-colors shadow-sm"
+                  className="w-full inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white bg-[#0F2E24] hover:bg-[#1E4D3D] transition-colors shadow-sm"
                 >
                   <span>{t("View Full Report", "មើលរបាយការណ៍លម្អិត")}</span>
                   <ArrowRight className="h-4 w-4" />

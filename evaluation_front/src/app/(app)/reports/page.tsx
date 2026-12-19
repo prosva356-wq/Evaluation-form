@@ -30,6 +30,7 @@ import {
   User as UserNavIcon
 } from "lucide-react";
 import { useAuth } from "@/app/providers";
+import { getGradeColor } from "@/lib/grade-colors";
 import {
   BarChart,
   Bar,
@@ -178,20 +179,11 @@ interface DetailedFormReport {
   submissions: SubmissionItem[];
 }
 
-const GRADE_COLORS: Record<string, string> = {
-  A: "#16a34a",
-  B: "#2563eb",
-  C: "#ca8a04",
-  D: "#ea580c",
-  E: "#dc2626",
-  F: "#dc2626",
-};
-
 export default function ReportsAnalyticsPage() {
   return (
     <Suspense fallback={
       <div className="py-20 text-center text-muted-foreground">
-        <Loader2 className="w-8 h-8 animate-spin mx-auto text-blue-600 mb-2" />
+        <Loader2 className="w-8 h-8 animate-spin mx-auto text-emerald-700 mb-2" />
         <p className="text-sm">Loading reporting analytics suite...</p>
       </div>
     }>
@@ -457,14 +449,14 @@ function ReportsContent() {
     ? grades.map((g) => ({
         grade: `Grade ${g.final_grade}`,
         people: g.people,
-        color: GRADE_COLORS[g.final_grade] || "#2563eb",
+        color: getGradeColor(g.final_grade),
       }))
     : [
-        { grade: "Grade A", people: 14, color: "#16a34a" },
-        { grade: "Grade B", people: 32, color: "#2563eb" },
-        { grade: "Grade C", people: 18, color: "#ca8a04" },
-        { grade: "Grade D", people: 4, color: "#ea580c" },
-        { grade: "Grade E", people: 2, color: "#dc2626" },
+        { grade: "Grade A", people: 14, color: getGradeColor("A") },
+        { grade: "Grade B", people: 32, color: getGradeColor("B") },
+        { grade: "Grade C", people: 18, color: getGradeColor("C") },
+        { grade: "Grade D", people: 4, color: getGradeColor("D") },
+        { grade: "Grade E", people: 2, color: getGradeColor("E") },
       ];
 
   const currentProg = progress.find((p) => p.cycle_id === selectedCycleId) || progress[0];
@@ -500,7 +492,7 @@ function ReportsContent() {
 
           <button
             onClick={handleExportSnapshot}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium shadow-sm transition-all"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#0F2E24] hover:bg-[#1E4D3D] text-white text-xs font-medium shadow-sm transition-all"
             title="Snapshot current data to Oracle DB table REPORT_SNAPSHOTS"
           >
             <Download className="w-4 h-4" />
@@ -512,7 +504,7 @@ function ReportsContent() {
       {/* Metric Cards Row */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
         <div className="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-blue-100 text-blue-600 dark:bg-blue-950/60 dark:text-blue-400 flex items-center justify-center shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400 flex items-center justify-center shrink-0">
             <FileSpreadsheet className="w-5 h-5" />
           </div>
           <div>
@@ -560,7 +552,7 @@ function ReportsContent() {
         </div>
 
         <div className="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-400 flex items-center justify-center shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-lime-100 text-emerald-700 dark:bg-lime-950/60 dark:text-emerald-400 flex items-center justify-center shrink-0">
             <Award className="w-5 h-5" />
           </div>
           <div>
@@ -578,7 +570,7 @@ function ReportsContent() {
           onClick={() => setActiveTab("FORMS")}
           className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
             activeTab === "FORMS"
-              ? "bg-blue-600 text-white shadow-md shadow-blue-500/20"
+              ? "bg-[#0F2E24] text-white shadow-md shadow-emerald-500/20"
               : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
           }`}
         >
@@ -590,7 +582,7 @@ function ReportsContent() {
           onClick={() => setActiveTab("CYCLES")}
           className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
             activeTab === "CYCLES"
-              ? "bg-blue-600 text-white shadow-md shadow-blue-500/20"
+              ? "bg-[#0F2E24] text-white shadow-md shadow-emerald-500/20"
               : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
           }`}
         >
@@ -602,7 +594,7 @@ function ReportsContent() {
           onClick={() => setActiveTab("GRADES")}
           className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
             activeTab === "GRADES"
-              ? "bg-blue-600 text-white shadow-md shadow-blue-500/20"
+              ? "bg-[#0F2E24] text-white shadow-md shadow-emerald-500/20"
               : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
           }`}
         >
@@ -616,9 +608,9 @@ function ReportsContent() {
         <div className="space-y-6">
           {/* Admin Scope & Author Control Bar */}
           {isAdmin && (
-            <div className="bg-gradient-to-r from-blue-900/10 via-indigo-900/10 to-transparent p-4 rounded-2xl border border-blue-500/20 flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div className="bg-gradient-to-r from-emerald-900/10 via-lime-900/10 to-transparent p-4 rounded-2xl border border-emerald-500/20 flex flex-col md:flex-row md:items-center justify-between gap-3">
               <div className="flex items-center gap-2">
-                <span className="px-2.5 py-1 rounded-lg bg-blue-600 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm">
+                <span className="px-2.5 py-1 rounded-lg bg-[#0F2E24] text-white font-bold text-xs flex items-center gap-1.5 shadow-sm">
                   <ShieldCheck className="w-3.5 h-3.5" />
                   <span>Admin Mode</span>
                 </span>
@@ -637,7 +629,7 @@ function ReportsContent() {
                   }}
                   className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${
                     reportScope === "ALL" && !selectedAuthorId
-                      ? "bg-blue-600 text-white shadow-sm"
+                      ? "bg-[#0F2E24] text-white shadow-sm"
                       : "bg-card border border-border text-muted-foreground hover:text-foreground"
                   }`}
                 >
@@ -653,7 +645,7 @@ function ReportsContent() {
                   }}
                   className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${
                     reportScope === "MINE"
-                      ? "bg-blue-600 text-white shadow-sm"
+                      ? "bg-[#0F2E24] text-white shadow-sm"
                       : "bg-card border border-border text-muted-foreground hover:text-foreground"
                   }`}
                 >
@@ -671,7 +663,7 @@ function ReportsContent() {
                         if (val) setReportScope("ALL");
                         loadSummaryData(selectedCycleId ? Number(selectedCycleId) : undefined, "ALL", val);
                       }}
-                      className="px-2.5 py-1 bg-card border border-border rounded-lg text-xs text-foreground font-medium focus:outline-none focus:ring-1 focus:ring-blue-600"
+                      className="px-2.5 py-1 bg-card border border-border rounded-lg text-xs text-foreground font-medium focus:outline-none focus:ring-1 focus:ring-emerald-700"
                     >
                       <option value="">All Authors ({creators.length})</option>
                       {creators.map((c) => (
@@ -695,7 +687,7 @@ function ReportsContent() {
               <select
                 value={selectedFormId}
                 onChange={handleFormChange}
-                className="px-3.5 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl text-xs text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-blue-600 min-w-[280px]"
+                className="px-3.5 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl text-xs text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-emerald-700 min-w-[280px]"
               >
                 <option value="">Choose an evaluation form...</option>
                 {formsSummary.map((f) => (
@@ -714,7 +706,7 @@ function ReportsContent() {
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
                   title="Open Form Structure in Forms Builder"
                 >
-                  <Eye className="w-3.5 h-3.5 text-blue-600" />
+                  <Eye className="w-3.5 h-3.5 text-emerald-700" />
                   <span>Inspect in Builder</span>
                 </button>
 
@@ -739,7 +731,7 @@ function ReportsContent() {
                   onClick={() => window.open(`/serve/forms/${formReport.form.id}`, "_blank")}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
                 >
-                  <ExternalLink className="w-3.5 h-3.5 text-blue-600" />
+                  <ExternalLink className="w-3.5 h-3.5 text-emerald-700" />
                   <span>Open Live Form</span>
                 </button>
                 <button
@@ -757,12 +749,12 @@ function ReportsContent() {
           {/* Form Report Content */}
           {formDetailLoading ? (
             <div className="py-20 text-center text-slate-400">
-              <Loader2 className="w-8 h-8 animate-spin mx-auto text-blue-600 mb-2" />
+              <Loader2 className="w-8 h-8 animate-spin mx-auto text-emerald-700 mb-2" />
               <p className="text-xs">Aggregating form responses and scoring metrics...</p>
             </div>
           ) : !formReport ? (
             <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-12 text-center text-slate-500 space-y-3">
-              <FileSpreadsheet className="w-12 h-12 mx-auto text-blue-500/50" />
+              <FileSpreadsheet className="w-12 h-12 mx-auto text-emerald-700/50" />
               <h3 className="text-base font-bold text-slate-900 dark:text-white">
                 Select an Evaluation Form Above
               </h3>
@@ -777,7 +769,7 @@ function ReportsContent() {
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                   <div className="space-y-1.5">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="font-mono text-xs px-2.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 font-bold text-blue-600">
+                      <span className="font-mono text-xs px-2.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 font-bold text-emerald-700">
                         {formReport.form.code} v{formReport.form.version}
                       </span>
                       <span className={`text-[11px] px-2.5 py-0.5 rounded-full font-bold ${
@@ -789,7 +781,7 @@ function ReportsContent() {
                       </span>
                       {formReport.form.created_by_name && (
                         <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 font-medium text-[11px] flex items-center gap-1">
-                          <UserNavIcon className="w-3 h-3 text-blue-500" />
+                          <UserNavIcon className="w-3 h-3 text-emerald-700" />
                           <span>Author: {formReport.form.created_by_name}</span>
                         </span>
                       )}
@@ -823,7 +815,7 @@ function ReportsContent() {
                     </div>
                     <div className="px-3 border-l border-slate-200 dark:border-slate-800">
                       <p className="text-[10px] uppercase font-bold text-slate-400">User Count</p>
-                      <p className="text-lg font-extrabold text-blue-600 dark:text-blue-400">
+                      <p className="text-lg font-extrabold text-emerald-700 dark:text-emerald-400">
                         {formReport.summary.user_submissions}
                       </p>
                     </div>
@@ -842,7 +834,7 @@ function ReportsContent() {
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
                   <div>
                     <h3 className="font-bold text-base text-slate-900 dark:text-white flex items-center gap-2">
-                      <Users className="w-4 h-4 text-blue-600" />
+                      <Users className="w-4 h-4 text-emerald-700" />
                       <span>Form Submissions Log ({filteredSubmissions.length})</span>
                     </h3>
                     <p className="text-xs text-slate-500">
@@ -856,7 +848,7 @@ function ReportsContent() {
                       onClick={() => setEvaluatorTypeFilter("ALL")}
                       className={`px-3 py-1 rounded-lg font-semibold transition-all ${
                         evaluatorTypeFilter === "ALL"
-                          ? "bg-white dark:bg-slate-900 text-blue-600 shadow-sm"
+                          ? "bg-white dark:bg-slate-900 text-emerald-700 shadow-sm"
                           : "text-slate-600 dark:text-slate-400"
                       }`}
                     >
@@ -876,7 +868,7 @@ function ReportsContent() {
                       onClick={() => setEvaluatorTypeFilter("STAFF")}
                       className={`px-3 py-1 rounded-lg font-semibold transition-all ${
                         evaluatorTypeFilter === "STAFF"
-                          ? "bg-white dark:bg-slate-900 text-blue-600 shadow-sm"
+                          ? "bg-white dark:bg-slate-900 text-emerald-700 shadow-sm"
                           : "text-slate-600 dark:text-slate-400"
                       }`}
                     >
@@ -926,7 +918,7 @@ function ReportsContent() {
                                     GUEST
                                   </span>
                                 ) : (
-                                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300">
+                                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
                                     USER
                                   </span>
                                 )}
@@ -946,7 +938,7 @@ function ReportsContent() {
                               <td className="py-3 px-3">
                                 <button
                                   onClick={() => setInspectSubmission(sub)}
-                                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 dark:bg-blue-950/40 dark:text-blue-300 dark:hover:bg-blue-900/40 text-xs font-semibold transition-colors"
+                                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 hover:bg-emerald-100 dark:bg-emerald-950/40 dark:text-emerald-300 dark:hover:bg-emerald-900/40 text-xs font-semibold transition-colors"
                                 >
                                   <Eye className="w-3.5 h-3.5" />
                                   <span>Inspect</span>
@@ -965,7 +957,7 @@ function ReportsContent() {
               <div className="space-y-6">
                 <div className="flex items-center justify-between">
                   <h3 className="font-bold text-base text-slate-900 dark:text-white flex items-center gap-2">
-                    <BarChart3 className="w-4 h-4 text-blue-600" />
+                    <BarChart3 className="w-4 h-4 text-emerald-700" />
                     <span>Question-by-Question Response Analytics</span>
                   </h3>
                   <span className="text-xs text-slate-400">
@@ -980,7 +972,7 @@ function ReportsContent() {
                   >
                     <div className="pb-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
                       <div>
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-blue-600">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700">
                           Section {sIdx + 1}
                         </span>
                         <h4 className="text-base font-bold text-slate-900 dark:text-white">
@@ -1001,7 +993,7 @@ function ReportsContent() {
                           <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                             <div className="space-y-0.5 flex-1">
                               <div className="flex items-center gap-2">
-                                <span className="font-bold text-blue-600 text-xs">Q{qIdx + 1}</span>
+                                <span className="font-bold text-emerald-700 text-xs">Q{qIdx + 1}</span>
                                 <span className="text-[10px] uppercase font-semibold px-2 py-0.5 rounded bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-400">
                                   {q.question_type}
                                 </span>
@@ -1040,7 +1032,7 @@ function ReportsContent() {
                                       key={score}
                                       className={`px-2 py-0.5 rounded-lg border text-[11px] font-medium flex items-center gap-1 ${
                                         count > 0
-                                          ? "bg-blue-50 border-blue-200 text-blue-700 dark:bg-blue-950/40 dark:border-blue-900 dark:text-blue-300 font-bold"
+                                          ? "bg-emerald-50 border-emerald-200 text-emerald-800 dark:bg-emerald-950/40 dark:border-emerald-900 dark:text-emerald-300 font-bold"
                                           : "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-400"
                                       }`}
                                     >
@@ -1067,7 +1059,7 @@ function ReportsContent() {
                                   className="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 flex items-center gap-1.5"
                                 >
                                   <span>{opt.label}:</span>
-                                  <strong className="text-blue-600">{opt.count}</strong>
+                                  <strong className="text-emerald-700">{opt.count}</strong>
                                 </span>
                               ))}
                             </div>
@@ -1077,7 +1069,7 @@ function ReportsContent() {
                           {q.comments?.length > 0 && (
                             <div className="pt-2 border-t border-slate-200/50 dark:border-slate-800/50 space-y-1.5">
                               <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1">
-                                <MessageSquare className="w-3 h-3 text-blue-500" />
+                                <MessageSquare className="w-3 h-3 text-emerald-700" />
                                 <span>Respondent Comments ({q.comments.length})</span>
                               </p>
                               <div className="space-y-1.5">
@@ -1145,7 +1137,7 @@ function ReportsContent() {
                 </div>
                 <div className="text-right">
                   <span className="text-xs text-slate-400">Total Assignments:</span>
-                  <p className="text-xl font-extrabold text-blue-600">{currentProg.total_assignments}</p>
+                  <p className="text-xl font-extrabold text-emerald-700">{currentProg.total_assignments}</p>
                 </div>
               </div>
 
@@ -1162,8 +1154,8 @@ function ReportsContent() {
                   <p className="text-emerald-700 dark:text-emerald-300 font-bold text-lg">{currentProg.submitted}</p>
                   <p className="text-slate-500">Submitted</p>
                 </div>
-                <div className="p-3 bg-blue-50 dark:bg-blue-950/40 rounded-xl border border-blue-200/50">
-                  <p className="text-blue-700 dark:text-blue-300 font-bold text-lg">{currentProg.in_progress}</p>
+                <div className="p-3 bg-emerald-50 dark:bg-emerald-950/40 rounded-xl border border-emerald-200/50">
+                  <p className="text-emerald-800 dark:text-emerald-300 font-bold text-lg">{currentProg.in_progress}</p>
                   <p className="text-slate-500">In Progress</p>
                 </div>
                 <div className="p-3 bg-amber-50 dark:bg-amber-950/40 rounded-xl border border-amber-200/50">
@@ -1215,7 +1207,7 @@ function ReportsContent() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
             <h3 className="font-bold text-base text-slate-900 dark:text-white flex items-center gap-2">
-              <BarChart3 className="w-4 h-4 text-blue-600" />
+              <BarChart3 className="w-4 h-4 text-emerald-700" />
               <span>Final Grade Band Distribution (Oracle v_grade_distribution)</span>
             </h3>
             <div className="h-64 w-full">
@@ -1279,7 +1271,7 @@ function ReportsContent() {
             {/* Modal Header */}
             <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
               <div className="flex items-center gap-2.5">
-                <div className="w-10 h-10 rounded-2xl bg-blue-100 dark:bg-blue-900 text-blue-600 dark:text-blue-300 flex items-center justify-center">
+                <div className="w-10 h-10 rounded-2xl bg-emerald-50 dark:bg-emerald-900 text-emerald-700 dark:text-emerald-300 flex items-center justify-center">
                   <FileText className="w-5 h-5" />
                 </div>
                 <div>
@@ -1308,7 +1300,7 @@ function ReportsContent() {
               </div>
               <div>
                 <span className="text-slate-400 block text-[10px] uppercase font-bold">Computed Score</span>
-                <span className="font-bold text-blue-600">
+                <span className="font-bold text-emerald-700">
                   {inspectSubmission.overall_score !== null ? `${inspectSubmission.overall_score.toFixed(2)} pts` : "N/A"}
                 </span>
               </div>
@@ -1373,7 +1365,7 @@ function ReportsContent() {
                           Marked N/A
                         </span>
                       ) : ans.rating_value !== null ? (
-                        <span className="px-2.5 py-0.5 rounded-lg bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300 font-bold text-xs">
+                        <span className="px-2.5 py-0.5 rounded-lg bg-emerald-50 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 font-bold text-xs">
                           Rating: {ans.rating_value} ★
                         </span>
                       ) : ans.option_label ? (
@@ -1415,7 +1407,7 @@ function ReportsContent() {
             <div className="pt-3 border-t border-slate-200 dark:border-slate-800 flex justify-end">
               <button
                 onClick={() => setInspectSubmission(null)}
-                className="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-medium text-xs transition-colors"
+                className="px-5 py-2 rounded-xl bg-[#0F2E24] hover:bg-[#1E4D3D] text-white font-medium text-xs transition-colors"
               >
                 Close Inspector
               </button>
